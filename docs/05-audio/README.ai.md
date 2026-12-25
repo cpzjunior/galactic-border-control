@@ -1,0 +1,3 @@
+No audio files. `ToneGenerator.Generate` slides an oscillator (square, triangle, sample-and-hold noise) between two frequencies with a 4 ms attack and linear decay and outputs 16-bit mono PCM. Cues live in the `AudioService` constructor; a stamp plays `Stamp` plus `Correct` or `Citation`.
+
+Menu music: `MenuTheme`, 16 bars, 92 BPM, A minor (Am F C G with a drumless Dm Am Dm Em middle section), tiptoeing bass, A minor pentatonic melody, nothing above G5; rendered by `SongRenderer` with a low-pass filter. `MusicTests` guard scale, pitch limit, loop length and peak. `MusicService` fades it out during shifts.

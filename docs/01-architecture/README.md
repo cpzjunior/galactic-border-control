@@ -1,0 +1,111 @@
+| 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
+|---|---|---|
+
+# 1. Architecture
+
+This chapter explains **how the code is organized and why**.
+
+## The one rule: Core does not know MonoGame
+
+```mermaid
+flowchart TD
+    Program --> Game[GalacticBorderControlGame]
+    Game -->|creates| Services[GameServices]
+    Game --> Scenes
+    Scenes --> UI
+    Scenes --> Rendering
+    Scenes --> Input
+    Scenes --> Audio
+    Scenes --> Localization
+    Scenes --> Settings
+    Scenes --> Core
+    Rendering --> Core
+    UI --> Core
+    Input --> Core
+    Settings --> Core
+    subgraph Core [Core: pure C#, no MonoGame]
+        Shift
+        Inspector
+        CargoGenerator
+        SimulatedOfficer
+        Career
+        EventBus
+    end
+```
+
+Everything in `Core/` is plain C#. Arrows only point **into** Core, never out of it.
+
+- **Testable.** A whole shift runs inside a unit test, in milliseconds, without a window.
+- **Reusable.** Career and free duty use the same `Shift`; only the `ShiftRules` change.
+- **Simulatable.** The difficulty was tuned with thousands of simulated shifts
+  ([chapter 4](../04-career/README.md#balance-by-simulation)).
+
+## Folder by folder
+
+| Folder | What lives there | Business-app equivalent |
+|---|---|---|
+| `Core/` | Items, cargo, protocol, inspector, generator, shift, incidents, reports | Domain |
+| `Core/Controllers/` | The officer command, the controller interface, the simulated officer | Domain services |
+| `Core/Career/` | Shift catalog, upgrades, career progress and endings | Domain (another aggregate) |
+| `Core/Events/` | The event bus and the shift events | Domain events |
+| `Scenes/` | One class per screen, the scene state machine, the HUD | Application / controllers |
+| `UI/` | The `Menu` widget and the `DeskLayout` | UI components |
+| `Rendering/` | Primitives, text, themes, item and station art, captures | Infrastructure (output) |
+| `Input/` | Keyboard, mouse, gamepad and the human officer | Infrastructure (input) |
+| `Audio/`, `Audio/Music/` | Sounds and music synthesized in code | Infrastructure |
+| `Localization/` | Translations from `Content/Lang/*.json` | Infrastructure |
+| `Settings/` | Preferences and saves as JSON | Infrastructure (persistence) |
+| `GalacticBorderControlGame.cs` | Creates and wires everything | Composition root |
+
+There is a single game project: layers are folders and namespaces, not assemblies. That is
+enough for a game this size and keeps the build simple.
+
+## One frame, from key to screen
+
+1. `InputState` takes a snapshot of keyboard, mouse and gamepad.
+2. `DeskController` turns it into an `OfficerCommand` ("button 2", "scan", "confirm").
+3. `Shift.Update` applies the command, changes phase and **publishes events**.
+4. `ShiftScene` hears the events and plays sounds or shows a short notice.
+5. `ShiftHud` reads the shift and draws it. It never changes anything.
+
+The simulated officer replaces only step 2. That is the whole trick behind the balance tests.
+
+## Layout in one place
+
+`UI/DeskLayout.cs` holds the rectangles of the desk. The HUD draws with them and the mouse
+clicks on them, so a button cannot be drawn in one place and pressed in another.
+
+## Three saves, one store
+
+`Settings/JsonFileStore<T>` saves any object as JSON in the user's application data folder
+and sanitizes it when loading: a broken file becomes a fresh object, never a crash.
+
+| File | Class | Content |
+|---|---|---|
+| `settings.json` | `GameSettings` | Preferences and the last free duty choices |
+| `career.json` | `CareerProgress` | Seed, next shift, meters, upgrades, grades |
+| `records.json` | `DutyRecords` | Best score for each number of rules |
+
+## Patterns, and where to find them
+
+| Pattern | Where | In one sentence |
+|---|---|---|
+| State machine | `SceneManager`, `Shift` (`ShiftPhase`) | One state at a time; transitions are explicit |
+| Observer / event bus | `Core/Events/` | Publishers don't know their listeners |
+| Strategy | `IOfficerController`: human, simulated | Same interface, interchangeable brains |
+| Command | `OfficerCommand` | Controllers say what they want; the shift decides what is allowed |
+| Pure function | `Inspector.Judge` | The rulebook lives in one place, without state |
+| Records and `with` | `Cargo`, `ShiftRules`, `Verdict` | Immutable data, changed by copying |
+| Data-driven rules | `ItemCatalog`, `ShiftCatalog`, `UpgradeCatalog`, `IncidentCatalog` | A new variant is a new row, not a new `if` |
+| Seeded randomness | `Shift`, `CargoGenerator` | Same seed, same shift |
+| Composition root | `GalacticBorderControlGame.LoadContent` | All services are created in one place |
+
+## Quality rules enforced by the build
+
+- **Warnings are errors** (`TreatWarningsAsErrors`).
+- **No implicit usings**: every file lists what it uses.
+- **Nullable reference types**: the compiler flags possible `null`s.
+- **Mandatory XML documentation**: a public member without `/// <summary>` breaks the build
+  (warning `CS1591`).
+
+Next: [2. The shift and its rules](../02-shift-and-rules/README.md)
