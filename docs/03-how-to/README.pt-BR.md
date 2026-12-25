@@ -99,12 +99,24 @@ o salva com `SaveAsPng`; o gravador o copia com `GetData` e escreve os pixels cr
 
 ## Publicar uma versão
 
-1. Mantenha iguais `<Version>` em `GalacticBorderControl.csproj` e `GameInfo.Version`.
-2. Rode `./scripts/publish.ps1` (PowerShell 7). Ele roda os testes e grava um zip autocontido por
-   sistema (padrão `win-x64` e `linux-x64`) em `artifacts/release/<versão>/`, com hashes SHA-256.
-3. Crie a tag da versão e anexe os zips a um release do GitHub.
+`scripts/publish.ps1` gera os pacotes que os jogadores baixam. Ele roda no PowerShell 7.4+
+(Windows, Linux ou macOS):
 
-Zips feitos no Windows perdem a permissão de execução do Unix: jogadores de Linux e macOS rodam
-`chmod +x GalacticBorderControl` uma vez.
+1. Mude a versão em **dois** lugares: `<Version>` no `GalacticBorderControl.csproj` e
+   `GameInfo.Version` (mostrada no menu). O script para se os dois não baterem.
+2. Rode `./scripts/publish.ps1` na raiz do repositório. Ele roda os testes, publica um build
+   Release autocontido por sistema (o jogador não precisa do .NET) e empacota cada um em
+   `artifacts/release/<versão>/`.
+3. Crie a tag `v<versão>` (por exemplo `v1.1.0`) no GitHub e anexe os pacotes na release.
+
+O padrão são todos os sistemas desktop que o MonoGame suporta: Windows, Linux e macOS, cada um
+em x64 e ARM64. Escolha menos com `-Runtimes win-x64, linux-x64`. Builds Release não têm as
+teclas de debug (F9/F10). Os pacotes de Windows são `.zip`; os de Linux e macOS são `.tar.gz`,
+que guarda a permissão de executar o jogo. O build de macOS não é notarizado pela Apple, então
+na primeira abertura o jogador precisa autorizá-lo nos ajustes de privacidade e segurança do
+sistema.
+
+O script vem da skill e encontra sozinho o projeto, o nome e a versão. As opções `-Web` e
+`-Android` exigem um projeto para a plataforma, que este jogo ainda não tem.
 
 Próximo: [4. A carreira](../04-career/README.pt-BR.md)
