@@ -170,6 +170,34 @@ public class BalanceTests
     }
 
     [Fact]
+    public void The_curve_goes_down_and_skill_makes_a_difference_from_the_middle_on()
+    {
+        var weak = Enumerable.Range(5, 6).Select(number => WinRate(number, OfficerProfile.Weak)).ToArray();
+
+        // Small steps up are noise; a real one means that a shift is out of place.
+        for (var i = 1; i < weak.Length; i++)
+        {
+            Assert.True(weak[i] <= weak[i - 1] + 0.03f, $"shift {i + 5}: {weak[i]:P0} after {weak[i - 1]:P0}");
+        }
+
+        for (var number = 6; number <= 10; number++)
+        {
+            var gap = WinRate(number, OfficerProfile.Medium) - WinRate(number, OfficerProfile.Weak);
+            Assert.True(gap >= 0.07f, $"shift {number}: the medium officer is only {gap:P0} better than the weak one");
+        }
+    }
+
+    [Fact]
+    public void Penalties_never_get_softer_during_the_career()
+    {
+        for (var number = 2; number <= ShiftCatalog.Count; number++)
+        {
+            Assert.True(ShiftCatalog.Get(number).TrustPenalty >= ShiftCatalog.Get(number - 1).TrustPenalty);
+            Assert.True(ShiftCatalog.Get(number).LeakContamination >= ShiftCatalog.Get(number - 1).LeakContamination);
+        }
+    }
+
+    [Fact]
     public void Stamping_approve_on_everything_does_not_pay()
     {
         // A lazy strategy must stop working soon after the first day.

@@ -22,6 +22,12 @@ Shift N uses the first N values of `ProtocolRule`. The screen follows: the seal 
 manifest only in shift 6, when it starts to matter. A beginner never sees a field and wonders
 whether it is important.
 
+Watch three steps of that path:
+
+- ▶ [Shift 1](../media/videos/video-20261224-212504.mp4): one rule and only the declared item to look at.
+- ▶ [Shift 2](../media/videos/video-20261224-212546.mp4): the manifest may lie, and the report appears.
+- ▶ [Shift 4](../media/videos/video-20261224-212904.mp4): the weight appears on the manifest and on the scale.
+
 Shift 9 is the twist: after eight shifts of learning to say no, one rule says yes.
 
 ## What carries over
@@ -69,17 +75,22 @@ contamination:
 |---|---|---|---|
 | 1 | 100% | 100% | 100% |
 | 4 | 99.8% | 100% | 100% |
-| 7 | 94.8% | 100% | 100% |
-| 8 | 80.8% | 99.2% | 100% |
-| 9 | 68.8% | 95.0% | 99.8% |
-| 10 | 29.0% | 90.2% | 99.5% |
+| 5 | 94.5% | 99.8% | 100% |
+| 6 | 85.3% | 99.5% | 100% |
+| 7 | 79.8% | 97.3% | 100% |
+| 8 | 67.3% | 97.8% | 100% |
+| 9 | 60.0% | 93.0% | 99.8% |
+| 10 | 29.0% | 90.3% | 99.5% |
 
-In whole careers (200 per profile, buying upgrades), the weak officer plays 12.9 shifts to finish
-the ten, and the others about 10. The ending separates them: the best one goes to 180 of 200
-strong careers, 84 of 200 medium ones and none of the weak ones.
+In whole careers (200 per profile, buying upgrades), the weak officer plays 13.8 shifts to finish
+the ten, and the others about 10. The ending separates them: the best one goes to 178 of 200
+strong careers, 81 of 200 medium ones and none of the weak ones.
+
+Shift 10 is a cliff for the weak officer on purpose: it is the final exam.
 
 Simulated officers are not people. They say whether the curve has the right shape, not whether
-the game is fun. `BalanceTests` keeps the shape with wide limits. It also checks that a lazy
+the game is fun. `BalanceTests` keeps the shape with wide limits: the curve goes down, penalties
+never get softer and, from shift 6 on, skill makes a visible difference. It also checks that a lazy
 strategy, approving everything, stops working by shift 5.
 
 ## The endings

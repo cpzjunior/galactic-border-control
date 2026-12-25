@@ -17,7 +17,7 @@ public sealed class UpgradeScene : Scene
     public UpgradeScene(GameServices services)
         : base(services)
     {
-        _menu = new Menu { Top = 190f, Width = 860f, RowHeight = 54f, TextScale = 0.9f, OnBack = GoBack };
+        _menu = new Menu { Top = 190f, Width = TextLayout.UpgradeMenu.Width, RowHeight = 54f, TextScale = TextLayout.UpgradeMenu.Scale, OnBack = GoBack };
         foreach (var upgrade in UpgradeCatalog.All)
         {
             _menu.Add(new ButtonItem(

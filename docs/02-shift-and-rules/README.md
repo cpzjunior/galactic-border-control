@@ -35,6 +35,10 @@ Three stamps are more interesting than two because there are two ways to be wron
 contraband back is a mistake, but a harmless one. Letting it through is a **leak**: it also
 raises contamination.
 
+![A citation: the reason and the expected stamp](../media/images/citation.png)
+
+A citation shows both parts of the verdict: the reason and the expected stamp.
+
 ## Generate the answer first
 
 A random cargo could be ambiguous. The generator works the other way around:
@@ -62,6 +66,10 @@ A scan costs 25 of 100 energy and each ship gives 8 back. In a 12-ship shift tha
 100 + 12 × 8 = 196 energy, or 7 scans. Scanning everything is impossible, so the player needs
 the clue: only overweight crates are worth it.
 
+![The scale shows 19 kg, the manifest 16 kg, and the scanner finds a toaster](../media/images/false-bottom.png)
+
+Here the manifest says 16 kg and the scale says 19 kg. The scan explains the difference.
+
 ## The phases of a shift
 
 ```mermaid
@@ -88,6 +96,8 @@ Reading a citation is learning, and learning should not cost time.
 Every phase uses the same three buttons. `OfficerCommand` carries only a number; the phase
 decides whether "2" means *confiscate*, *suspicious* or the second answer.
 
+▶ [Video of shift 2](../media/videos/video-20261224-212546.mp4): right and wrong stamps, a citation and the final report.
+
 ## Consequences
 
 | Event | Effect |
@@ -103,6 +113,8 @@ The shift fails when contamination reaches 100 or trust reaches 0.
 Incidents show their price **before** the choice. A hidden effect would be a lottery; a visible
 one is management. Without a clock, prices in seconds become credits, one for one; otherwise
 the slow choice would be free.
+
+![An incident: each button shows its price](../media/images/incident.png)
 
 ## Seeds
 

@@ -14,6 +14,9 @@ ele foi feito assim.
 
 <table>
 <tr>
+<td align="center" colspan="2"><img src="docs/media/images/main-menu.png" alt="O menu principal, com a Terra dentro da cerca da quarentena"><br><sub>Menu principal</sub></td>
+</tr>
+<tr>
 <td align="center"><img src="docs/media/images/desk.png" alt="A mesa: uma nave, a caixa, o manifesto e o protocolo"><br><sub>A mesa</sub></td>
 <td align="center"><img src="docs/media/images/false-bottom.png" alt="O scanner acha uma torradeira telepática debaixo do chá"><br><sub>Um fundo falso</sub></td>
 </tr>
@@ -37,6 +40,21 @@ ele foi feito assim.
 - **Opções:** 5 idiomas (English, Português, Español, Italiano, Deutsch), três volumes, carreira sem
   relógio, tela cheia, 4 temas de cores e um interruptor para efeitos de movimento.
 - **Sem arquivos de arte ou som:** tudo é desenhado com formas e sintetizado no código.
+
+## Vídeos
+
+> **Nota:** os vídeos não têm som. O MonoGame não expõe o áudio mixado, então o gravador do jogo (F3)
+> captura só a imagem.
+
+Clique em uma imagem para abrir o vídeo. Nas imagens e nos vídeos, o jogo está em inglês.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-212504.mp4"><img src="docs/media/images/citation.png" alt="Uma notificação por um carimbo errado"></a><br><sub>▶ Turno 1: o primeiro dia</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-212546.mp4"><img src="docs/media/images/report.png" alt="Uma pergunta do relatório de fim de turno"></a><br><sub>▶ Turno 2: manifestos que mentem e o relatório</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-212904.mp4"><img src="docs/media/images/shift-4-memo.png" alt="O memorando do turno 4"></a><br><sub>▶ Turno 4: a balança e as mensagens humanas</sub></td>
+</tr>
+</table>
 
 ## Requisitos
 

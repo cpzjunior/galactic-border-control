@@ -22,6 +22,12 @@ O turno N usa os N primeiros valores de `ProtocolRule`. A tela acompanha: o lacr
 manifesto no turno 6, quando passa a importar. Um iniciante nunca vê um campo e se pergunta se ele é
 importante.
 
+Veja três passos desse caminho:
+
+- ▶ [Turno 1](../media/videos/video-20261224-212504.mp4): uma regra e só o item declarado para olhar.
+- ▶ [Turno 2](../media/videos/video-20261224-212546.mp4): o manifesto pode mentir, e surge o relatório.
+- ▶ [Turno 4](../media/videos/video-20261224-212904.mp4): o peso aparece no manifesto e na balança.
+
 O turno 9 é a virada: depois de oito turnos aprendendo a dizer não, uma regra diz sim.
 
 ## O que passa de um turno para outro
@@ -68,17 +74,22 @@ contaminação:
 |---|---|---|---|
 | 1 | 100% | 100% | 100% |
 | 4 | 99,8% | 100% | 100% |
-| 7 | 94,8% | 100% | 100% |
-| 8 | 80,8% | 99,2% | 100% |
-| 9 | 68,8% | 95,0% | 99,8% |
-| 10 | 29,0% | 90,2% | 99,5% |
+| 5 | 94,5% | 99,8% | 100% |
+| 6 | 85,3% | 99,5% | 100% |
+| 7 | 79,8% | 97,3% | 100% |
+| 8 | 67,3% | 97,8% | 100% |
+| 9 | 60,0% | 93,0% | 99,8% |
+| 10 | 29,0% | 90,3% | 99,5% |
 
-Em carreiras inteiras (200 por perfil, comprando melhorias), o oficial fraco joga 12,9 turnos para
-terminar os dez, e os outros, cerca de 10. O final os separa: o melhor vai para 180 das 200 carreiras
-fortes, 84 das 200 médias e nenhuma das fracas.
+Em carreiras inteiras (200 por perfil, comprando melhorias), o oficial fraco joga 13,8 turnos para
+terminar os dez, e os outros, cerca de 10. O final os separa: o melhor vai para 178 das 200 carreiras
+fortes, 81 das 200 médias e nenhuma das fracas.
+
+O turno 10 é um degrau alto para o oficial fraco de propósito: é a prova final.
 
 Oficiais simulados não são pessoas. Eles dizem se a curva tem a forma certa, não se o jogo é
-divertido. `BalanceTests` protege essa forma com limites largos. Também confere que uma estratégia
+divertido. `BalanceTests` protege essa forma com limites largos: a curva desce, as punições
+nunca ficam mais leves e, a partir do turno 6, a habilidade faz diferença visível. Também confere que uma estratégia
 preguiçosa, aprovar tudo, para de funcionar até o turno 5.
 
 ## Os finais

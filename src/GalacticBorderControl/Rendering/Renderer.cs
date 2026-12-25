@@ -4,6 +4,7 @@ using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
+using GalacticBorderControl.UI;
 
 namespace GalacticBorderControl.Rendering;
 
@@ -344,7 +345,7 @@ public sealed class Renderer : IDisposable
         return y - top;
     }
 
-    /// <summary>Like <see cref="DrawWrapped"/>, but aligned to the left edge.</summary>
+    /// <summary>Like <c>DrawWrapped</c>, but aligned to the left edge.</summary>
     /// <param name="font">Font to use.</param>
     /// <param name="text">Text to draw.</param>
     /// <param name="position">Top left corner of the block.</param>
@@ -380,7 +381,7 @@ public sealed class Renderer : IDisposable
         DrawTextCentered(font, text, center, color, width > maxWidth ? scale * maxWidth / width : scale);
     }
 
-    /// <summary>Like <see cref="DrawFitted"/>, but anchored at the top left corner.</summary>
+    /// <summary>Like <c>DrawFitted</c>, but anchored at the top left corner.</summary>
     /// <param name="font">Font to use.</param>
     /// <param name="text">Text to draw.</param>
     /// <param name="position">Top left corner of the text.</param>
@@ -401,6 +402,40 @@ public sealed class Renderer : IDisposable
     /// <param name="rotation">Rotation in radians, clockwise.</param>
     public void DrawRotatedText(SpriteFont font, string text, Vector2 center, Color color, float scale, float rotation) =>
         _batch.DrawString(font, text, center, color, rotation, font.MeasureString(text) / 2f, scale, SpriteEffects.None, 0f);
+
+    /// <summary>The font of a role.</summary>
+    /// <param name="font">Which role.</param>
+    public SpriteFont FontOf(TextFont font) => font switch
+    {
+        TextFont.Title => TitleFont,
+        TextFont.Ui => UiFont,
+        _ => SmallFont,
+    };
+
+    /// <summary>Draws a centered text in its <see cref="TextLayout"/> box, wrapping it.</summary>
+    /// <param name="box">Room of the text.</param>
+    /// <param name="text">Text to draw.</param>
+    /// <param name="centerX">Horizontal center of every line.</param>
+    /// <param name="top">Top of the first line.</param>
+    /// <param name="color">Text color.</param>
+    public void DrawWrapped(TextBox box, string text, float centerX, float top, Color color) =>
+        DrawWrapped(FontOf(box.Font), text, centerX, top, box.Width, color, box.Scale);
+
+    /// <summary>Draws a left-aligned text in its <see cref="TextLayout"/> box, wrapping it.</summary>
+    /// <param name="box">Room of the text.</param>
+    /// <param name="text">Text to draw.</param>
+    /// <param name="position">Top left corner of the block.</param>
+    /// <param name="color">Text color.</param>
+    public void DrawParagraph(TextBox box, string text, Vector2 position, Color color) =>
+        DrawParagraph(FontOf(box.Font), text, position, box.Width, color, box.Scale);
+
+    /// <summary>Draws one centered line in its <see cref="TextLayout"/> box, shrinking it if needed.</summary>
+    /// <param name="box">Room of the text.</param>
+    /// <param name="text">Text to draw.</param>
+    /// <param name="center">Center of the text.</param>
+    /// <param name="color">Text color.</param>
+    public void DrawFitted(TextBox box, string text, Vector2 center, Color color) =>
+        DrawFitted(FontOf(box.Font), text, center, box.Width, color, box.Scale);
 
     /// <summary>Splits a text into lines that fit a width, breaking only between words.</summary>
     /// <param name="font">Font to measure with.</param>

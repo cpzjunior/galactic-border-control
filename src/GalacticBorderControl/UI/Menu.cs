@@ -23,7 +23,7 @@ public sealed class Menu
     public float Top { get; init; } = 320f;
 
     /// <summary>Width of every row.</summary>
-    public float Width { get; init; } = 560f;
+    public float Width { get; init; } = TextLayout.Menu.Width;
 
     /// <summary>Distance between rows.</summary>
     public float RowHeight { get; init; } = 58f;
@@ -139,9 +139,9 @@ public sealed class Menu
                 continue;
             }
 
-            renderer.DrawText(font, item.Label(), new Vector2(row.X + 24, textY), color, TextAlign.Left, TextScale);
+            renderer.DrawText(font, item.Label(), new Vector2(row.X + TextLayout.MenuPadding, textY), color, TextAlign.Left, TextScale);
             var shownValue = item.IsAdjustable ? $"<  {value}  >" : value;
-            renderer.DrawText(font, shownValue, new Vector2(row.Right - 24, textY), color, TextAlign.Right, TextScale);
+            renderer.DrawText(font, shownValue, new Vector2(row.Right - TextLayout.MenuPadding, textY), color, TextAlign.Right, TextScale);
         }
     }
 

@@ -34,6 +34,10 @@ morasse em dois lugares, cedo ou tarde a notificação discordaria do carimbo.
 Três carimbos são mais interessantes que dois porque há duas formas de errar. Devolver contrabando é
 um erro, mas inofensivo. Deixá-lo passar é um **vazamento**: também aumenta a contaminação.
 
+![Uma notificação: o motivo e o carimbo esperado](../media/images/citation.png)
+
+Uma notificação mostra as duas partes do veredito: o motivo e o carimbo esperado.
+
 ## Gere a resposta primeiro
 
 Uma carga aleatória poderia ser ambígua. O gerador trabalha ao contrário:
@@ -61,6 +65,10 @@ Um escaneamento custa 25 de 100 de energia, e cada nave devolve 8. Em um turno d
 100 + 12 × 8 = 196 de energia, ou 7 escaneamentos. Escanear tudo é impossível, então o jogador
 precisa da pista: só vale a pena nas caixas com peso a mais.
 
+![A balança mostra 19 kg, o manifesto 16 kg, e o scanner acha uma torradeira](../media/images/false-bottom.png)
+
+Aqui o manifesto diz 16 kg e a balança diz 19 kg. O escaneamento explica a diferença.
+
 ## As fases de um turno
 
 ```mermaid
@@ -87,6 +95,8 @@ notificação é aprender, e aprender não deveria custar tempo.
 Todas as fases usam os mesmos três botões. O `OfficerCommand` leva só um número; a fase decide se
 "2" significa *confiscar*, *suspeita* ou a segunda resposta.
 
+▶ [Vídeo do turno 2](../media/videos/video-20261224-212546.mp4): carimbos certos e errados, uma notificação e o relatório final.
+
 ## Consequências
 
 | Evento | Efeito |
@@ -102,6 +112,8 @@ O turno fracassa quando a contaminação chega a 100 ou a confiança chega a 0.
 Os incidentes mostram o preço **antes** da escolha. Um efeito escondido seria loteria; um efeito
 visível é gerenciamento. Sem relógio, preços em segundos viram créditos, um por um; senão, a escolha
 lenta seria de graça.
+
+![Um incidente: cada botão mostra o preço](../media/images/incident.png)
 
 ## Seeds
 

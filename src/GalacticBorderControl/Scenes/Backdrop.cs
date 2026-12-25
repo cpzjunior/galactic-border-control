@@ -2,6 +2,7 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using GalacticBorderControl.Rendering;
+using GalacticBorderControl.UI;
 
 namespace GalacticBorderControl.Scenes;
 
@@ -70,7 +71,7 @@ public static class ScreenDrawing
     /// <param name="title">Text of the title.</param>
     /// <param name="y">Top of the title.</param>
     public static void DrawTitle(Renderer renderer, string title, float y = 60f) =>
-        DrawShadowedText(renderer, renderer.TitleFont, title, new Vector2(renderer.Width / 2f, y), renderer.Theme.Text, 0.8f);
+        DrawShadowedText(renderer, renderer.TitleFont, title, new Vector2(renderer.Width / 2f, y), renderer.Theme.Text, TextLayout.ScreenTitle.Scale);
 
     /// <summary>
     /// Centered text with a soft dark shadow, so big words stay readable over the
@@ -99,7 +100,7 @@ public static class ScreenDrawing
             return;
         }
 
-        const float scale = 0.7f;
+        var scale = TextLayout.Footer.Scale;
         DrawPlate(renderer, y, renderer.MeasureWidth(renderer.UiFont, text, scale), renderer.UiFont.LineSpacing * scale);
         renderer.DrawText(renderer.UiFont, text, new Vector2(renderer.Width / 2f, y), renderer.Theme.TextDim, TextAlign.Center, scale);
     }
@@ -110,11 +111,11 @@ public static class ScreenDrawing
     /// <param name="y">Top of the text.</param>
     public static void DrawHelp(Renderer renderer, string text, float y)
     {
-        const float width = 960f;
-        const float scale = 1.1f;
-        var lines = Renderer.WrapLines(renderer.SmallFont, text, width, scale).Count;
-        DrawPlate(renderer, y, width, lines * renderer.SmallFont.LineSpacing * scale);
-        renderer.DrawWrapped(renderer.SmallFont, text, renderer.Width / 2f, y, width, renderer.Theme.Text, scale);
+        var box = TextLayout.Help;
+        var font = renderer.FontOf(box.Font);
+        var lines = Renderer.WrapLines(font, text, box.Width, box.Scale).Count;
+        DrawPlate(renderer, y, box.Width, lines * font.LineSpacing * box.Scale);
+        renderer.DrawWrapped(box, text, renderer.Width / 2f, y, renderer.Theme.Text);
     }
 
     /// <summary>A translucent plate, so texts stay readable when Earth or a ship is behind them.</summary>

@@ -26,7 +26,7 @@ public sealed class FreeDutyScene : Scene
             () => Text.Get("free.level"), Enumerable.Range(1, Protocol.MaxLevel).ToArray(), () => duty.Level, value => duty.Level = value, value => $"{value}");
         _seedItem = new TextInputItem(() => Text.Get("free.seed"), duty.Seed, DutySettings.MaxSeedDigits, char.IsAsciiDigit);
 
-        _menu = new Menu { Top = 170f, Width = 780f, RowHeight = 54f, OnBack = GoBack }
+        _menu = new Menu { Top = 170f, Width = TextLayout.FreeDutyMenu.Width, RowHeight = 54f, OnBack = GoBack }
             .Add(new ButtonItem(() => Text.Get("free.start"), StartShift))
             .Add(_levelItem)
             .Add(new ChoiceItem<int>(() => Text.Get("free.ships"), DutySettings.ShipOptions, () => duty.Ships, value => duty.Ships = value, value => $"{value}"))

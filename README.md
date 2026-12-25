@@ -14,6 +14,9 @@ is built this way.
 
 <table>
 <tr>
+<td align="center" colspan="2"><img src="docs/media/images/main-menu.png" alt="The main menu, with Earth inside its quarantine fence"><br><sub>Main menu</sub></td>
+</tr>
+<tr>
 <td align="center"><img src="docs/media/images/desk.png" alt="The desk: a ship, its crate, the manifest and the protocol"><br><sub>The desk</sub></td>
 <td align="center"><img src="docs/media/images/false-bottom.png" alt="The scanner finds a telepathic toaster under the tea"><br><sub>A false bottom</sub></td>
 </tr>
@@ -37,6 +40,21 @@ is built this way.
 - **Options:** 5 languages (English, Português, Español, Italiano, Deutsch), three volumes, career
   without a clock, fullscreen, 4 color themes and a switch for motion effects.
 - **No art or sound files:** everything is drawn with shapes and synthesized in code.
+
+## Videos
+
+> **Note:** the videos have no sound. MonoGame does not expose the mixed audio, so the game's recorder
+> (F3) captures only the picture.
+
+Click an image to open the video.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-212504.mp4"><img src="docs/media/images/citation.png" alt="A citation for a wrong stamp"></a><br><sub>▶ Shift 1: the first day</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-212546.mp4"><img src="docs/media/images/report.png" alt="A question of the end-of-shift report"></a><br><sub>▶ Shift 2: manifests that lie, and the report</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-212904.mp4"><img src="docs/media/images/shift-4-memo.png" alt="The memo of shift 4"></a><br><sub>▶ Shift 4: the scale and human messages</sub></td>
+</tr>
+</table>
 
 ## Requirements
 

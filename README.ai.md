@@ -20,11 +20,11 @@ It implements the concept https://github.com/cpzjunior/project-ideas/tree/main/g
 * `Shift` is the state machine (`ShiftPhase`); input arrives as `OfficerCommand` from an `IOfficerController` (`DeskController` for humans, `SimulatedOfficer` for balance).
 * Meters (`OfficerState`): credits, trust (0 = Dismissed), contamination (100 = QuarantineLost).
 * Data tables: `ItemCatalog`, `ShiftCatalog`, `UpgradeCatalog`, `IncidentCatalog`. All randomness of a shift comes from one seeded `Random`.
-* Saves (`JsonFileStore<T>`, sanitized on load): settings.json, career.json, records.json in the user's application data folder.
+* Saves (`JsonFileStore<T>`, sanitized on load): settings.json, career.json, records.json in the folder chosen by `SaveFolder.Find` (application data, else home, else temporary with a warning).
 * Screen: 1280x720 virtual, letterboxed; `UI/DeskLayout.cs` holds the desk rectangles for both drawing and clicking.
-* Texts: `src/GalacticBorderControl/Content/Lang/{en,pt-BR,es,it,de}.json`, same keys and placeholders, Latin-1 only (enforced by tests).
+* Texts: `src/GalacticBorderControl/Content/Lang/{en,pt-BR,es,it,de}.json`, same keys and placeholders, Latin-1 only; every text must fit its `UI/TextLayout.cs` box in every language (all enforced by tests).
 * Controls: 1/2/3 or A/X/B for the three buttons, Space/4 or Y to scan, Enter/A to confirm, Esc/Start to pause; mouse everywhere. F2 screenshot, F3 video (ffmpeg), F11 fullscreen; Debug only F9 complete, F10 fail.
-* Art is primitive shapes, audio is synthesized; screenshots in `docs/media/images/`.
+* Art is primitive shapes, audio is synthesized; media: screenshots (PNG, 1280x720) in `docs/media/images/` and silent gameplay videos (MP4, H.264, 1280x720, 60 fps) in `docs/media/videos/`: 20261224-212504 is career shift 1, 20261224-212546 is shift 2 with the report, 20261224-212904 is shift 4 with the scale and human messages. They appear in the README and chapters 2 and 4, with the UI in English.
 * Release: `scripts/publish.ps1` (PowerShell 7). License: MIT. Contribution rules: `CONTRIBUTING.ai.md`.
 
 ## Content Index

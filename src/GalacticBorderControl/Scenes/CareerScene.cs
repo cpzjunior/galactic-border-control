@@ -18,7 +18,7 @@ public sealed class CareerScene : Scene
     public CareerScene(GameServices services)
         : base(services)
     {
-        _menu = new Menu { Top = 430f, Width = 640f, RowHeight = 54f, OnBack = GoBack }
+        _menu = new Menu { Top = 430f, Width = TextLayout.CareerMenu.Width, RowHeight = 54f, OnBack = GoBack }
             .Add(new ButtonItem(NextLabel, PlayNext))
             .Add(new ButtonItem(() => Text.Get("career.equipment"), () => Services.Scenes.Switch(new UpgradeScene(Services)), enabled: () => CanShop))
             .Add(new ButtonItem(() => Text.Get(_confirmingReset ? "career.resetConfirm" : "career.reset"), Reset, enabled: () => Career.HasStarted))
@@ -55,7 +55,7 @@ public sealed class CareerScene : Scene
         }
         else
         {
-            renderer.DrawWrapped(renderer.UiFont, Text.Get("career.intro"), 640f, 160f, 960f, renderer.Theme.Text, 0.8f);
+            renderer.DrawWrapped(TextLayout.CareerIntro, Text.Get("career.intro"), 640f, 160f, renderer.Theme.Text);
         }
 
         _menu.Draw(renderer);
@@ -95,19 +95,19 @@ public sealed class CareerScene : Scene
         renderer.FillRect(panel, theme.Panel * 0.95f);
         if (Career.IsFinished)
         {
-            renderer.DrawFitted(renderer.UiFont, Text.Get($"ending.{Career.Ending}.title"), new Vector2(640f, 294f), panel.Width - 40f, theme.Accent);
+            renderer.DrawFitted(TextLayout.CareerShift, Text.Get($"ending.{Career.Ending}.title"), new Vector2(640f, 294f), theme.Accent);
         }
         else
         {
-            renderer.DrawFitted(renderer.SmallFont, Text.Get($"chapter.{ShiftCatalog.ChapterOf(Career.NextShift)}"), new Vector2(640f, 274f), panel.Width - 40f, theme.TextDim, 1.1f);
-            renderer.DrawFitted(renderer.UiFont, Text.Get($"shift.{Career.NextShift}.title"), new Vector2(640f, 308f), panel.Width - 40f, theme.Accent);
+            renderer.DrawFitted(TextLayout.CareerChapter, Text.Get($"chapter.{ShiftCatalog.ChapterOf(Career.NextShift)}"), new Vector2(640f, 274f), theme.TextDim);
+            renderer.DrawFitted(TextLayout.CareerShift, Text.Get($"shift.{Career.NextShift}.title"), new Vector2(640f, 308f), theme.Accent);
         }
 
         var state = Career.State;
         renderer.DrawFitted(
-            renderer.SmallFont,
+            TextLayout.MeterLine,
             $"{Text.Format("meter.credits", state.Credits)}    {Text.Get("meter.trust")} {state.Trust}    {Text.Get("meter.contamination")} {state.Contamination}",
-            new Vector2(640f, 366f), panel.Width - 40f, theme.Text, 1.2f);
+            new Vector2(640f, 366f), theme.Text);
     }
 
     /// <summary>Label of the first row.</summary>

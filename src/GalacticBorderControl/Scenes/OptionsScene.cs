@@ -43,7 +43,7 @@ public sealed class OptionsScene : Scene
             Services.SetVisualEffects,
             OnOffText);
 
-        _menu = new Menu { Top = 140f, Width = 780f, RowHeight = 48f, TextScale = 0.9f, OnBack = GoBack }
+        _menu = new Menu { Top = 140f, Width = TextLayout.OptionsMenu.Width, RowHeight = 48f, TextScale = TextLayout.OptionsMenu.Scale, OnBack = GoBack }
             .Add(new ChoiceItem<Language>(
                 () => Text.Get("options.language"),
                 LanguageCatalog.All,

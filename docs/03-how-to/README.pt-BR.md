@@ -42,10 +42,15 @@ efeito em `UpgradeCatalog.Apply` e os textos `upgrade.{Nome}` e `upgrade.{Nome}.
 ## Adicionar um texto ou um idioma
 
 - **Texto:** adicione a chave a todos os arquivos de `Content/Lang/` e leia com `Text.Get(chave)` ou
-  `Text.Format(chave, valores)`. Os testes falham com chaves ausentes, marcadores diferentes ou
-  caracteres fora do Latin-1.
+  `Text.Format(chave, valores)`. Desenhe-o com uma caixa de `UI/TextLayout.cs` e diga qual é em
+  `TextFitTests.Boxes`. Os testes falham com chaves ausentes, marcadores diferentes, caracteres fora
+  do Latin-1, chaves sem caixa e textos que não cabem.
 - **Idioma:** copie `en.json`, traduza e registre em `Localization/LanguageCatalog.cs`. Escritas
   além do Latin-1 precisam de novas entradas `CharacterRegion` e de uma fonte que as cubra.
+
+`TextFitTests` abre uma janela pequena por um instante, porque fontes precisam de um dispositivo
+gráfico. Se uma máquina Linux sem tela recusar, rode `xvfb-run -a dotnet test`. No macOS ele é
+ignorado: lá, janelas só funcionam na thread principal.
 
 ## Adicionar uma tela
 
@@ -61,7 +66,7 @@ Adicione uma propriedade a `Settings/GameSettings.cs` (e corrija-a em `Sanitize`
 
 Cada turno da carreira é uma linha de `Core/Career/ShiftCatalog.cs`: naves, chance de defeito,
 mensagens, incidentes, perguntas, perda de confiança e contaminação por vazamento. Altere e rode
-`BalanceTests`. Para ver números, jogue muitos turnos:
+`BalanceTests`: as punições nunca podem ficar mais leves de um turno para o outro. Para ver números, jogue muitos turnos:
 
 ```csharp
 var result = SimulatedOfficer.Play(ShiftCatalog.Get(10), OfficerState.Rookie, seed: 7, OfficerProfile.Medium);

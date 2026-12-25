@@ -15,7 +15,6 @@ namespace GalacticBorderControl.Scenes;
 public sealed class ShiftHud
 {
     private const float Pad = 14f;
-    private const float RuleGap = 5f;
 
     private readonly Shift _shift;
     private readonly ShiftSetup _setup;
@@ -140,7 +139,7 @@ public sealed class ShiftHud
 
         var bubble = new Rectangle(area.X + 112, area.Bottom - 88, area.Width - 124, 78);
         renderer.FillRect(bubble, Color.Black * 0.6f);
-        renderer.DrawParagraph(font, Text.Get($"captain.{cargo.CaptainLine}"), new Vector2(bubble.X + 10f, bubble.Y + 7f), bubble.Width - 18f, Color.White);
+        renderer.DrawParagraph(TextLayout.CaptainLine, Text.Get($"captain.{cargo.CaptainLine}"), new Vector2(bubble.X + 10f, bubble.Y + 7f), Color.White);
 
         var intercom = new Rectangle(area.X + 12, area.Bottom - 98, 90, 88);
         StationArt.DrawCaptain(renderer, intercom, cargo, time);
@@ -192,39 +191,38 @@ public sealed class ShiftHud
         var protocol = _shift.Protocol;
         var x = area.X + 226f;
         var y = area.Y + 12f;
-        var width = area.Width - 238f;
-        y = DrawReadout(renderer, x, y, width, "crate.content", ShiftText.Item(Text, cargo.VisibleItem), false, 62f);
+        y = DrawReadout(renderer, x, y, "crate.content", ShiftText.Item(Text, cargo.VisibleItem), false, 62f);
 
         if (protocol.Has(ProtocolRule.Embargo))
         {
-            y = DrawReadout(renderer, x, y, width, "crate.port", cargo.CratePort, false, 42f);
+            y = DrawReadout(renderer, x, y, "crate.port", cargo.CratePort, false, 42f);
         }
 
         if (protocol.Has(ProtocolRule.WeightMatches))
         {
             var wrong = _shift.Rules.HighlightsWeight && cargo.ScaleKg != cargo.Declared.WeightKg;
-            y = DrawReadout(renderer, x, y, width, "crate.scale", $"{cargo.ScaleKg} kg", wrong, 42f);
+            y = DrawReadout(renderer, x, y, "crate.scale", $"{cargo.ScaleKg} kg", wrong, 42f);
         }
 
         if (protocol.Has(ProtocolRule.SealMatches))
         {
             var wrong = _shift.Rules.HighlightsSeal && cargo.CrateSeal != cargo.Declared.Seal;
-            y = DrawReadout(renderer, x, y, width, "crate.seal", cargo.CrateSeal, wrong, 42f);
+            y = DrawReadout(renderer, x, y, "crate.seal", cargo.CrateSeal, wrong, 42f);
         }
 
         if (_shift.Scan != ScanState.NotScanned)
         {
             var found = _shift.Scan == ScanState.Found;
             var message = found ? Text.Format("scan.found", ShiftText.Item(Text, cargo.HiddenItem!.Value)) : Text.Get("scan.clear");
-            renderer.DrawParagraph(renderer.SmallFont, message, new Vector2(x, y), width, found ? theme.Bad : theme.Good);
+            renderer.DrawParagraph(TextLayout.ScanResult, message, new Vector2(x, y), found ? theme.Bad : theme.Good);
         }
     }
 
     /// <summary>A small label with a value below it. Returns the Y of the next one.</summary>
-    private float DrawReadout(Renderer renderer, float x, float y, float width, string labelKey, string value, bool wrong, float height)
+    private float DrawReadout(Renderer renderer, float x, float y, string labelKey, string value, bool wrong, float height)
     {
-        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(x, y), renderer.Theme.TextDim, TextAlign.Left, 0.85f);
-        renderer.DrawParagraph(renderer.SmallFont, value, new Vector2(x, y + 17f), width, wrong ? renderer.Theme.Bad : renderer.Theme.Text);
+        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(x, y), renderer.Theme.TextDim, TextAlign.Left, TextLayout.ReadoutLabel.Scale);
+        renderer.DrawParagraph(TextLayout.ReadoutValue, value, new Vector2(x, y + 17f), wrong ? renderer.Theme.Bad : renderer.Theme.Text);
         return y + height;
     }
 
@@ -234,7 +232,7 @@ public sealed class ShiftHud
         var paper = DeskLayout.Manifest;
         renderer.FillRect(paper.X + 5f, paper.Y + 6f, paper.Width, paper.Height, Color.Black * 0.4f);
         renderer.FillRect(paper, PaperColors.Paper);
-        renderer.DrawFitted(renderer.UiFont, Text.Get("manifest.title"), new Vector2(paper.Center.X, paper.Y + 28f), paper.Width - 30f, PaperColors.Ink, 0.85f);
+        renderer.DrawFitted(TextLayout.PanelTitle, Text.Get("manifest.title"), new Vector2(paper.Center.X, paper.Y + 28f), PaperColors.Ink);
         renderer.FillRect(paper.X + Pad, paper.Y + 52f, paper.Width - Pad * 2f, 2f, PaperColors.Ink);
 
         if (_shift.CurrentCargo is not { } cargo || _shift.Phase is ShiftPhase.Arriving or ShiftPhase.Finished)
@@ -266,7 +264,7 @@ public sealed class ShiftHud
         {
             var badge = new Rectangle(paper.X + (int)Pad, (int)y + 4, paper.Width - (int)Pad * 2, 34);
             renderer.FillRect(badge, new Color(98, 62, 140));
-            renderer.DrawFitted(renderer.SmallFont, Text.Get("manifest.diplomatic"), badge.Center.ToVector2(), badge.Width - 16f, Color.White);
+            renderer.DrawFitted(TextLayout.DiplomaticMark, Text.Get("manifest.diplomatic"), badge.Center.ToVector2(), Color.White);
         }
 
         if (_shift.Phase is ShiftPhase.Approved or ShiftPhase.Citation)
@@ -280,12 +278,12 @@ public sealed class ShiftHud
     {
         const float height = 60f;
         var paper = DeskLayout.Manifest;
-        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(paper.X + Pad, y), PaperColors.Label, TextAlign.Left, 0.85f);
+        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(paper.X + Pad, y), PaperColors.Label, TextAlign.Left, TextLayout.ManifestLabel.Scale);
 
         // Values are bigger than labels, but long item names must still fit on one line.
-        const float preferred = 1.25f;
+        var preferred = TextLayout.ManifestValue.Scale;
         var width = renderer.MeasureWidth(renderer.SmallFont, value, preferred);
-        var scale = MathF.Min(preferred, preferred * (paper.Width - Pad * 2f) / width);
+        var scale = MathF.Min(preferred, preferred * TextLayout.ManifestValue.Width / width);
         renderer.DrawText(renderer.SmallFont, value, new Vector2(paper.X + Pad, y + 18f), PaperColors.Ink, TextAlign.Left, scale);
         renderer.FillRect(paper.X + Pad, y + 48f, paper.Width - Pad * 2f, 1f, PaperColors.Line);
         return y + height;
@@ -296,7 +294,7 @@ public sealed class ShiftHud
     {
         var landing = HasMotion ? Math.Clamp(_shift.PhaseSeconds / 0.12f, 0f, 1f) : 1f;
         var text = Text.Get($"stamp.{decision}");
-        var fit = MathF.Min(0.6f, 290f / renderer.MeasureWidth(renderer.TitleFont, text));
+        var fit = MathF.Min(TextLayout.Stamp.Scale, TextLayout.Stamp.Width / renderer.MeasureWidth(renderer.TitleFont, text));
         var scale = fit * (1.8f - 0.8f * landing);
         var color = StampColor(decision) * (0.35f + 0.55f * landing);
         const float tilt = -0.14f;
@@ -327,15 +325,15 @@ public sealed class ShiftHud
         var font = renderer.SmallFont;
         var area = DeskLayout.Protocol;
         renderer.FillRect(area, theme.Panel);
-        renderer.DrawFitted(renderer.UiFont, Text.Get("protocol.title"), new Vector2(area.Center.X, area.Y + 28f), area.Width - 30f, theme.Accent, 0.85f);
+        renderer.DrawFitted(TextLayout.PanelTitle, Text.Get("protocol.title"), new Vector2(area.Center.X, area.Y + 28f), theme.Accent);
         renderer.FillRect(area.X + Pad, area.Y + 52f, area.Width - Pad * 2f, 2f, theme.Accent * 0.5f);
 
         var rules = _shift.Protocol.Rules;
 
         // A long rulebook in a wordy language gets smaller print; bureaucracy has always worked this way.
-        var textWidth = area.Width - Pad * 2f - 14f;
+        var textWidth = TextLayout.ProtocolRules.Width;
         var lines = rules.Sum(rule => Renderer.WrapLines(font, ShiftText.Rule(Text, rule, _shift.Protocol), textWidth).Count);
-        var scale = lines * font.LineSpacing + rules.Count * RuleGap > area.Height - 160f ? 0.88f : 1f;
+        var scale = lines * font.LineSpacing + rules.Count * TextLayout.ProtocolRuleGap > TextLayout.ProtocolRules.Height ? TextLayout.ProtocolSmallScale : 1f;
         var y = area.Y + 62f;
         for (var i = 0; i < rules.Count; i++)
         {
@@ -343,7 +341,7 @@ public sealed class ShiftHud
             var color = newest ? theme.Accent : theme.Text;
             renderer.FillRect(area.X + Pad, y + 7f * scale, 6f, 6f, color);
             y += renderer.DrawParagraph(font, ShiftText.Rule(Text, rules[i], _shift.Protocol), new Vector2(area.X + Pad + 14f, y), textWidth, color, scale);
-            y += RuleGap;
+            y += TextLayout.ProtocolRuleGap;
         }
 
         // The answer to "so which stamp?" is always at the bottom of the panel.
@@ -352,7 +350,7 @@ public sealed class ShiftHud
         foreach (var decision in new[] { Decision.Confiscate, Decision.Return, Decision.Approve })
         {
             renderer.FillRect(area.X + Pad, guide + 5f, 10f, 10f, Color.Lerp(StampColor(decision), Color.White, 0.25f));
-            renderer.DrawFittedLeft(font, Text.Get($"protocol.guide.{decision}"), new Vector2(area.X + Pad + 18f, guide), area.Width - Pad * 2f - 18f, theme.Text);
+            renderer.DrawFittedLeft(font, Text.Get($"protocol.guide.{decision}"), new Vector2(area.X + Pad + 18f, guide), TextLayout.ProtocolGuide.Width, theme.Text);
             guide += 23f;
         }
     }
@@ -368,11 +366,11 @@ public sealed class ShiftHud
         renderer.FillRect(slip, new Color(250, 206, 206));
         renderer.FillRect(slip.X, slip.Y, slip.Width, 8f, PaperColors.Confiscate);
 
-        renderer.DrawFitted(renderer.UiFont, Text.Get("citation.title"), new Vector2(slip.Center.X, slip.Y + 38f), slip.Width - 40f, PaperColors.Confiscate);
-        renderer.DrawWrapped(renderer.SmallFont, ShiftText.Citation(Text, entry), slip.Center.X, slip.Y + 72f, slip.Width - 50f, PaperColors.Ink, 1.1f);
+        renderer.DrawFitted(TextLayout.CitationTitle, Text.Get("citation.title"), new Vector2(slip.Center.X, slip.Y + 38f), PaperColors.Confiscate);
+        renderer.DrawWrapped(TextLayout.Citation, ShiftText.Citation(Text, entry), slip.Center.X, slip.Y + 72f, PaperColors.Ink);
         var expected = Text.Format("citation.expected", Text.Get($"stamp.{entry.Verdict.Decision}"));
-        renderer.DrawFitted(renderer.SmallFont, expected, new Vector2(slip.Center.X, slip.Y + 182f), slip.Width - 40f, StampColor(entry.Verdict.Decision), 1.2f);
-        renderer.DrawFitted(renderer.SmallFont, Text.Get("citation.continue"), new Vector2(slip.Center.X, slip.Bottom - 28f), slip.Width - 40f, PaperColors.Label);
+        renderer.DrawFitted(TextLayout.CitationExpected, expected, new Vector2(slip.Center.X, slip.Y + 182f), StampColor(entry.Verdict.Decision));
+        renderer.DrawFitted(TextLayout.CitationFooter, Text.Get("citation.continue"), new Vector2(slip.Center.X, slip.Bottom - 28f), PaperColors.Label);
     }
 
     /// <summary>Messages, incidents and report questions share one big panel with different paint.</summary>
@@ -392,7 +390,7 @@ public sealed class ShiftHud
             }
 
             renderer.DrawRectOutline(area, green * 0.7f, 3);
-            renderer.DrawFitted(renderer.UiFont, Text.Get("transmission.title"), new Vector2(area.Center.X, area.Y + 40f), area.Width - 60f, green);
+            renderer.DrawFitted(TextLayout.ModalTitle, Text.Get("transmission.title"), new Vector2(area.Center.X, area.Y + 40f), green);
 
             // The fake waveform is decoration: position decides its height, time moves it.
             for (var i = 0; i < 60; i++)
@@ -401,11 +399,11 @@ public sealed class ShiftHud
                 renderer.FillRect(area.X + 150f + i * 10f, area.Y + 92f - amplitude, 5f, amplitude * 2f, green * 0.6f);
             }
 
-            renderer.DrawWrapped(renderer.UiFont, $"\"{Text.Get(message.TextKey)}\"", area.Center.X, area.Y + 136f, area.Width - 90f, green, 0.8f);
+            renderer.DrawWrapped(TextLayout.Message, $"\"{Text.Get(message.TextKey)}\"", area.Center.X, area.Y + 136f, green);
             var y = area.Bottom - 92f;
             foreach (var level in Enum.GetValues<ThreatLevel>())
             {
-                renderer.DrawFitted(font, Text.Get($"threat.{level}.help"), new Vector2(area.Center.X, y + 10f), area.Width - 40f, green * 0.75f);
+                renderer.DrawFitted(TextLayout.ThreatHelp, Text.Get($"threat.{level}.help"), new Vector2(area.Center.X, y + 10f), green * 0.75f);
                 y += 26f;
             }
         }
@@ -414,17 +412,17 @@ public sealed class ShiftHud
             var blink = !HasMotion || time % 1f < 0.5f;
             renderer.FillRect(area, theme.Panel);
             renderer.DrawRectOutline(area, blink ? theme.Bad : theme.Bad * 0.4f, 4);
-            renderer.DrawFitted(renderer.UiFont, Text.Get("incident.title"), new Vector2(area.Center.X, area.Y + 46f), area.Width - 60f, theme.Bad);
-            renderer.DrawWrapped(renderer.UiFont, Text.Get($"incident.{incident.Kind}"), area.Center.X, area.Y + 110f, area.Width - 100f, theme.Text, 0.85f);
+            renderer.DrawFitted(TextLayout.ModalTitle, Text.Get("incident.title"), new Vector2(area.Center.X, area.Y + 46f), theme.Bad);
+            renderer.DrawWrapped(TextLayout.IncidentText, Text.Get($"incident.{incident.Kind}"), area.Center.X, area.Y + 110f, theme.Text);
         }
         else if (_shift.CurrentQuestion is { } question)
         {
             renderer.FillRect(area, PaperColors.Paper);
-            renderer.DrawFitted(renderer.UiFont, Text.Get("report.title"), new Vector2(area.Center.X, area.Y + 46f), area.Width - 60f, PaperColors.Ink);
+            renderer.DrawFitted(TextLayout.ModalTitle, Text.Get("report.title"), new Vector2(area.Center.X, area.Y + 46f), PaperColors.Ink);
             renderer.FillRect(area.X + 40f, area.Y + 76f, area.Width - 80f, 2f, PaperColors.Ink);
             renderer.DrawText(font, Text.Format("report.progress", _shift.QuestionNumber, _shift.QuestionCount), new Vector2(area.Center.X, area.Y + 90f), PaperColors.Label, TextAlign.Center);
             var ask = Text.Format($"report.{question.Topic}", question.Ship);
-            renderer.DrawWrapped(renderer.UiFont, ask, area.Center.X, area.Y + 150f, area.Width - 100f, PaperColors.Ink, 0.85f);
+            renderer.DrawWrapped(TextLayout.ReportQuestion, ask, area.Center.X, area.Y + 150f, PaperColors.Ink);
         }
     }
 
@@ -483,10 +481,10 @@ public sealed class ShiftHud
         renderer.DrawText(renderer.SmallFont, key, new Vector2(area.X + 10f, area.Y + 6f), text * 0.8f);
 
         var middle = detail.Length == 0 ? area.Center.Y + 4f : area.Y + 48f;
-        renderer.DrawFitted(renderer.UiFont, label, new Vector2(area.Center.X, middle), area.Width - 28f, text, 0.9f);
+        renderer.DrawFitted(TextLayout.ButtonLabel(area.Width), label, new Vector2(area.Center.X, middle), text);
         if (detail.Length > 0)
         {
-            renderer.DrawFitted(renderer.SmallFont, detail, new Vector2(area.Center.X, area.Y + 82f), area.Width - 24f, text * 0.9f);
+            renderer.DrawFitted(TextLayout.ButtonDetail(area.Width), detail, new Vector2(area.Center.X, area.Y + 82f), text * 0.9f);
         }
     }
 
@@ -506,10 +504,10 @@ public sealed class ShiftHud
             return;
         }
 
-        var width = MathF.Min(900f, renderer.MeasureWidth(renderer.SmallFont, Notice, 1.2f) + 40f);
+        var width = MathF.Min(TextLayout.Notice.Width + 24f, renderer.MeasureWidth(renderer.SmallFont, Notice, TextLayout.Notice.Scale) + 40f);
         var x = (renderer.Width - width) / 2f;
         renderer.FillRect(x, 560f, width, 36f, Color.Black * 0.85f);
         renderer.FillRect(x, 560f, 5f, 36f, NoticeIsGood ? renderer.Theme.Good : renderer.Theme.Bad);
-        renderer.DrawFitted(renderer.SmallFont, Notice, new Vector2(renderer.Width / 2f, 578f), width - 24f, NoticeIsGood ? renderer.Theme.Good : renderer.Theme.Bad, 1.2f);
+        renderer.DrawFitted(TextLayout.Notice, Notice, new Vector2(renderer.Width / 2f, 578f), NoticeIsGood ? renderer.Theme.Good : renderer.Theme.Bad);
     }
 }

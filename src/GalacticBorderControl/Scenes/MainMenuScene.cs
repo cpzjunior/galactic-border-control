@@ -34,7 +34,7 @@ public sealed class MainMenuScene : Scene
         Services.Backdrop.Draw(renderer);
         ScreenDrawing.DrawShadowedText(renderer, renderer.TitleFont, GameInfo.Title, new Vector2(640f, 110f), renderer.Theme.Text, 0.95f);
         ScreenDrawing.DrawShadowedText(renderer, renderer.UiFont, Text.Get("menu.subtitle"), new Vector2(640f, 196f), renderer.Theme.Accent, 1f);
-        renderer.DrawWrapped(renderer.SmallFont, Text.Get("menu.motto"), 640f, 256f, 760f, renderer.Theme.TextDim, 1.1f);
+        renderer.DrawWrapped(TextLayout.Motto, Text.Get("menu.motto"), 640f, 256f, renderer.Theme.TextDim);
 
         _menu.Draw(renderer);
         ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));

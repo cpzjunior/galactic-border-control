@@ -25,7 +25,7 @@ public sealed class ResultScene : Scene
         _result = result;
         _isRecord = isRecord;
 
-        _menu = new Menu { Top = 590f, Width = 620f, RowHeight = 52f, TextScale = 0.9f, OnBack = Continue }
+        _menu = new Menu { Top = 590f, Width = TextLayout.ResultMenu.Width, RowHeight = 52f, TextScale = TextLayout.ResultMenu.Scale, OnBack = Continue }
             .Add(new ButtonItem(() => Text.Get(_setup.IsCareer ? "result.continue" : "result.again"), _setup.IsCareer ? Continue : PlayAgain))
             .Add(new ButtonItem(() => Text.Get("result.menu"), _setup.IsCareer ? () => Services.Scenes.Switch(new MainMenuScene(Services)) : Continue));
     }
@@ -47,8 +47,8 @@ public sealed class ResultScene : Scene
         renderer.FillRect(paper, PaperColors.Paper);
 
         var center = paper.Center.X;
-        renderer.DrawFitted(renderer.TitleFont, Text.Get($"result.{_result.Outcome}"), new Vector2(center, 86f), paper.Width - 60f, ink, 0.7f);
-        renderer.DrawWrapped(renderer.SmallFont, Text.Get($"result.{_result.Outcome}.text"), center, 126f, paper.Width - 80f, PaperColors.Ink, 1.1f);
+        renderer.DrawFitted(TextLayout.ResultTitle, Text.Get($"result.{_result.Outcome}"), new Vector2(center, 86f), ink);
+        renderer.DrawWrapped(TextLayout.ResultText, Text.Get($"result.{_result.Outcome}.text"), center, 126f, PaperColors.Ink);
 
         var y = 214f;
         y = DrawRow(renderer, paper, y, "result.correct", $"{_result.Correct}");
@@ -70,15 +70,15 @@ public sealed class ResultScene : Scene
         }
 
         var footer = _isRecord ? "result.record" : $"grade.{_result.Grade}";
-        renderer.DrawFitted(renderer.UiFont, Text.Get(footer), new Vector2(center, 532f), paper.Width - 60f, ink);
+        renderer.DrawFitted(TextLayout.ResultFooter, Text.Get(footer), new Vector2(center, 532f), ink);
         _menu.Draw(renderer);
     }
 
     /// <summary>One line of the form. Returns the Y of the next one.</summary>
     private float DrawRow(Renderer renderer, Rectangle paper, float y, string labelKey, string value)
     {
-        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(paper.X + 60f, y), PaperColors.Label, TextAlign.Left, 1.15f);
-        renderer.DrawText(renderer.SmallFont, value, new Vector2(paper.Right - 60f, y), PaperColors.Ink, TextAlign.Right, 1.15f);
+        renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(paper.X + 60f, y), PaperColors.Label, TextAlign.Left, TextLayout.ResultLabel.Scale);
+        renderer.DrawText(renderer.SmallFont, value, new Vector2(paper.Right - 60f, y), PaperColors.Ink, TextAlign.Right, TextLayout.ResultLabel.Scale);
         renderer.FillRect(paper.X + 60f, y + 29f, paper.Width - 120f, 1f, PaperColors.Line);
         return y + 40f;
     }

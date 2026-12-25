@@ -32,6 +32,7 @@
   "capture.videoSaved": "Video saved",
   "capture.ffmpegMissing": "ffmpeg not found: install it to record videos",
   "capture.failed": "The capture could not be saved",
+  "saves.temporary": "Saves are in a temporary folder and may be lost",
   "meter.credits": "{0} credits",
   "meter.trust": "Trust",
   "meter.contamination": "Contamination",

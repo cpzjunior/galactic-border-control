@@ -6,8 +6,8 @@ using System.Text.Json.Serialization;
 namespace GalacticBorderControl.Settings;
 
 /// <summary>
-/// Loads and saves one object as a JSON file in the user's app-data folder. Used for both the
-/// settings and the career. A missing or broken file never stops the game: it just
+/// Loads and saves one object as a JSON file (see <see cref="SaveFolder"/>). Used for the
+/// settings, the career and the records. A missing or broken file never stops the game: it just
 /// falls back to a fresh object.
 /// </summary>
 /// <typeparam name="T">Type to persist; needs a parameterless constructor.</typeparam>
@@ -31,16 +31,6 @@ public sealed class JsonFileStore<T>
         _path = path;
         _sanitize = sanitize;
     }
-
-    /// <summary>
-    /// Path of a file in the game's data folder.
-    /// Windows: %APPDATA%\GalacticBorderControl. Linux/macOS: ~/.config/GalacticBorderControl.
-    /// </summary>
-    /// <param name="fileName">File name, e.g. "settings.json".</param>
-    public static string PathInAppData(string fileName) => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "GalacticBorderControl",
-        fileName);
 
     /// <summary>Reads the file, or returns a new object if it is missing or invalid.</summary>
     public T Load()

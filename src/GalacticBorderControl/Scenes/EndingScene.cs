@@ -32,13 +32,13 @@ public sealed class EndingScene : Scene
         var career = Services.Career;
         var paper = new Rectangle(190, 70, 900, 510);
         renderer.FillRect(paper, PaperColors.Paper);
-        renderer.DrawFitted(renderer.TitleFont, Text.Get($"ending.{career.Ending}.title"), new Vector2(640f, 132f), paper.Width - 80f, PaperColors.Ink, 0.7f);
+        renderer.DrawFitted(TextLayout.EndingTitle, Text.Get($"ending.{career.Ending}.title"), new Vector2(640f, 132f), PaperColors.Ink);
         renderer.FillRect(paper.X + 40f, 176f, paper.Width - 80f, 2f, PaperColors.Ink);
-        renderer.DrawWrapped(renderer.UiFont, Text.Get($"ending.{career.Ending}.text"), 640f, 200f, paper.Width - 90f, PaperColors.Ink, 0.85f);
+        renderer.DrawWrapped(TextLayout.EndingText, Text.Get($"ending.{career.Ending}.text"), 640f, 200f, PaperColors.Ink);
         renderer.DrawFitted(
-            renderer.SmallFont,
+            TextLayout.MeterLine,
             $"{Text.Get("meter.trust")} {career.Trust}    {Text.Get("meter.contamination")} {career.Contamination}",
-            new Vector2(640f, 548f), paper.Width - 60f, PaperColors.Label, 1.2f);
+            new Vector2(640f, 548f), PaperColors.Label);
         _menu.Draw(renderer);
     }
 

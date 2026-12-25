@@ -76,16 +76,30 @@ balanceamento.
 `UI/DeskLayout.cs` guarda os retângulos da mesa. O HUD desenha com eles e o mouse clica neles.
 Assim, um botão não pode ser desenhado em um lugar e pressionado em outro.
 
+`UI/TextLayout.cs` faz o mesmo com os textos: cada `TextBox` diz a fonte, a largura, a altura e o
+tamanho de um texto. As cenas desenham com essas caixas, e `TextFitTests` mede os cinco idiomas
+nelas com as fontes reais. A primeira execução achou linhas de menu em espanhol e italiano em que
+rótulo e valor se sobrepunham: ninguém tinha visto isso nas capturas de tela.
+
 ## Três saves, um armazenamento
 
-`Settings/JsonFileStore<T>` salva qualquer objeto como JSON na pasta de dados do usuário e o corrige
-ao carregar: um arquivo quebrado vira um objeto novo, nunca um travamento.
+`Settings/JsonFileStore<T>` salva qualquer objeto como JSON e o corrige ao carregar: um arquivo quebrado vira um objeto novo, nunca um travamento.
 
 | Arquivo | Classe | Conteúdo |
 |---|---|---|
 | `settings.json` | `GameSettings` | Preferências e últimas escolhas do plantão livre |
 | `career.json` | `CareerProgress` | Seed, próximo turno, medidores, melhorias, conceitos |
 | `records.json` | `DutyRecords` | Melhor pontuação para cada número de regras |
+
+`Settings/SaveFolder.cs` procura uma pasta que realmente aceite arquivos, nesta ordem:
+
+1. a pasta de dados de aplicativos do sistema, criada se não existir;
+2. a pasta do usuário;
+3. a pasta temporária, com um aviso na tela, porque o sistema pode apagá-la.
+
+O primeiro passo não basta. Em uma pasta de usuário do Linux sem `~/.config`, o .NET devolve um
+**texto vazio** em vez de um erro, e texto vazio mais nome de arquivo significa "de onde o jogo foi
+aberto".
 
 ## Padrões, e onde encontrá-los
 

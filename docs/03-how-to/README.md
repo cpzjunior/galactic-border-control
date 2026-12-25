@@ -41,11 +41,16 @@ in `UpgradeCatalog.Apply`, and the texts `upgrade.{Name}` and `upgrade.{Name}.he
 ## Add a text or a language
 
 - **Text:** add the key to every file in `Content/Lang/` and read it with `Text.Get(key)` or
-  `Text.Format(key, values)`. Tests fail on missing keys, different placeholders or characters
-  outside Latin-1.
+  `Text.Format(key, values)`. Draw it with a box from `UI/TextLayout.cs` and tell
+  `TextFitTests.Boxes` which one. Tests fail on missing keys, different placeholders, characters
+  outside Latin-1, keys without a box and texts that do not fit.
 - **Language:** copy `en.json`, translate it and register it in
   `Localization/LanguageCatalog.cs`. Scripts beyond Latin-1 need new `CharacterRegion` entries
   and a font that covers them.
+
+`TextFitTests` opens a small window for an instant, because fonts need a graphics device. If a Linux
+machine without a display refuses it, run `xvfb-run -a dotnet test`. On macOS it is skipped: windows
+only work on the main thread there.
 
 ## Add a screen
 
@@ -61,7 +66,7 @@ Add a property to `Settings/GameSettings.cs` (and fix it in `Sanitize`), a metho
 
 Each career shift is one row in `Core/Career/ShiftCatalog.cs`: ships, fault chance, messages,
 incidents, questions, trust penalty and contamination per leak. Change it, then run
-`BalanceTests`. To see numbers, play many shifts:
+`BalanceTests`: penalties must never get softer from one shift to the next. To see numbers, play many shifts:
 
 ```csharp
 var result = SimulatedOfficer.Play(ShiftCatalog.Get(10), OfficerState.Rookie, seed: 7, OfficerProfile.Medium);

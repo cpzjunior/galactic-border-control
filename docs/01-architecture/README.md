@@ -75,16 +75,29 @@ The simulated officer replaces only step 2. That is the whole trick behind the b
 `UI/DeskLayout.cs` holds the rectangles of the desk. The HUD draws with them and the mouse
 clicks on them, so a button cannot be drawn in one place and pressed in another.
 
+`UI/TextLayout.cs` does the same for texts: each `TextBox` says which font, width, height and size
+a text has. Scenes draw with the boxes, and `TextFitTests` measures all five languages against them
+with the real fonts. The first run found menu rows in Spanish and Italian where label and value
+overlapped: nobody had seen it in the screenshots.
+
 ## Three saves, one store
 
-`Settings/JsonFileStore<T>` saves any object as JSON in the user's application data folder
-and sanitizes it when loading: a broken file becomes a fresh object, never a crash.
+`Settings/JsonFileStore<T>` saves any object as JSON and sanitizes it when loading: a broken file becomes a fresh object, never a crash.
 
 | File | Class | Content |
 |---|---|---|
 | `settings.json` | `GameSettings` | Preferences and the last free duty choices |
 | `career.json` | `CareerProgress` | Seed, next shift, meters, upgrades, grades |
 | `records.json` | `DutyRecords` | Best score for each number of rules |
+
+`Settings/SaveFolder.cs` finds a folder that really accepts files, in this order:
+
+1. the system's application data folder, created if missing;
+2. the user's home folder;
+3. the temporary folder, with a warning on the screen, because the system may erase it.
+
+The first step is not enough. On a Linux home without `~/.config`, .NET returns an **empty text**
+instead of an error, and an empty text plus a file name means "wherever the game was started from".
 
 ## Patterns, and where to find them
 
