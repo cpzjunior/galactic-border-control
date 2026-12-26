@@ -51,7 +51,8 @@ Everything in `Core/` is plain C#. Arrows only point **into** Core, never out of
 | `Scenes/` | One class per screen, the scene state machine, the HUD | Application / controllers |
 | `UI/` | The `Menu` widget and the `DeskLayout` | UI components |
 | `Rendering/` | Primitives, text, themes, item and station art, captures | Infrastructure (output) |
-| `Input/` | Keyboard, mouse, gamepad and the human officer | Infrastructure (input) |
+| `Input/` | Keyboard, mouse, gamepad, touch and the human officer | Infrastructure (input) |
+| `Platform/` | What differs between desktop, browser and phone | Adapters |
 | `Audio/`, `Audio/Music/` | Sounds and music synthesized in code | Infrastructure |
 | `Localization/` | Translations from `Content/Lang/*.json` | Infrastructure |
 | `Settings/` | Preferences and saves as JSON | Infrastructure (persistence) |
@@ -62,7 +63,7 @@ enough for a game this size and keeps the build simple.
 
 ## One frame, from key to screen
 
-1. `InputState` takes a snapshot of keyboard, mouse and gamepad.
+1. `InputState` takes a snapshot of keyboard, mouse, gamepad and fingers.
 2. `DeskController` turns it into an `OfficerCommand` ("button 2", "scan", "confirm").
 3. `Shift.Update` applies the command, changes phase and **publishes events**.
 4. `ShiftScene` hears the events and plays sounds or shows a short notice.
@@ -79,6 +80,31 @@ clicks on them, so a button cannot be drawn in one place and pressed in another.
 a text has. Scenes draw with the boxes, and `TextFitTests` measures all five languages against them
 with the real fonts. The first run found menu rows in Spanish and Italian where label and value
 overlapped: nobody had seen it in the screenshots.
+
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, how a number is typed on a phone. Scenes ask it questions
+("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/GalacticBorderControl` | `DesktopPlatform` | Files | — |
+| `src/GalacticBorderControl.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/GalacticBorderControl.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+### Small documents on a small screen
+
+The buttons of the desk were already large enough for a finger. The papers were not: on a phone, their
+letters are tiny. `Input/PanelLens.cs` enlarges a panel while a finger holds it. Three decisions matter:
+
+- **The papers are laid out again, wider.** A tall sheet cannot grow much on a wide screen, so the manifest
+  gets two columns and the protocol gets longer lines. `ShiftHud` uses the same methods for both sizes.
+- **The clock keeps running**, or the lens would be free inspection time.
+- **Stamps are blocked meanwhile**, because the enlarged panel covers them and a stamp cannot be undone.
 
 ## Three saves, one store
 

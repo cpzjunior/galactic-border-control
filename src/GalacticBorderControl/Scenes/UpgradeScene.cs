@@ -51,7 +51,7 @@ public sealed class UpgradeScene : Scene
             ScreenDrawing.DrawHelp(renderer, Text.Get($"upgrade.{selected.Kind}.help"), 592f);
         }
 
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Name and, for upgrades with levels, the owned level.</summary>

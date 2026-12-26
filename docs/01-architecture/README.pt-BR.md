@@ -51,7 +51,8 @@ Tudo em `Core/` é C# puro. As setas só apontam **para dentro** do Core, nunca 
 | `Scenes/` | Uma classe por tela, a máquina de estados das cenas, o HUD | Aplicação / controllers |
 | `UI/` | O widget `Menu` e o `DeskLayout` | Componentes de interface |
 | `Rendering/` | Primitivas, texto, temas, arte dos itens e da estação, capturas | Infraestrutura (saída) |
-| `Input/` | Teclado, mouse, gamepad e o oficial humano | Infraestrutura (entrada) |
+| `Input/` | Teclado, mouse, gamepad, toque e o oficial humano | Infraestrutura (entrada) |
+| `Platform/` | O que muda entre desktop, navegador e celular | Adaptadores |
 | `Audio/`, `Audio/Music/` | Sons e música sintetizados no código | Infraestrutura |
 | `Localization/` | Traduções de `Content/Lang/*.json` | Infraestrutura |
 | `Settings/` | Preferências e saves em JSON | Infraestrutura (persistência) |
@@ -62,7 +63,7 @@ deste tamanho isso basta e mantém o build simples.
 
 ## Um quadro, da tecla à tela
 
-1. `InputState` tira uma foto de teclado, mouse e gamepad.
+1. `InputState` tira uma foto de teclado, mouse, gamepad e dedos.
 2. `DeskController` a transforma em um `OfficerCommand` ("botão 2", "escanear", "confirmar").
 3. `Shift.Update` aplica o comando, muda de fase e **publica eventos**.
 4. `ShiftScene` ouve os eventos e toca sons ou mostra um aviso curto.
@@ -80,6 +81,33 @@ Assim, um botão não pode ser desenhado em um lugar e pressionado em outro.
 tamanho de um texto. As cenas desenham com essas caixas, e `TextFitTests` mede os cinco idiomas
 nelas com as fontes reais. A primeira execução achou linhas de menu em espanhol e italiano em que
 rótulo e valor se sobrepunham: ninguém tinha visto isso nas capturas de tela.
+
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, como se digita um número em um celular. As cenas fazem perguntas
+("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/GalacticBorderControl` | `DesktopPlatform` | Arquivos | — |
+| `src/GalacticBorderControl.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/GalacticBorderControl.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+### Documentos pequenos em uma tela pequena
+
+Os botões da mesa já eram grandes o bastante para um dedo. Os papéis não: em um celular, as letras são
+minúsculas. `Input/PanelLens.cs` amplia um painel enquanto um dedo o segura. Três decisões importam:
+
+- **Os papéis são diagramados de novo, mais largos.** Uma folha alta cresce pouco em uma tela larga, então
+  o manifesto ganha duas colunas e o protocolo, linhas mais longas. `ShiftHud` usa os mesmos métodos nos
+  dois tamanhos.
+- **O relógio continua correndo**, ou a lupa seria tempo de inspeção de graça.
+- **Os carimbos ficam bloqueados enquanto isso**, porque o painel ampliado os cobre e um carimbo não pode
+  ser desfeito.
 
 ## Três saves, um armazenamento
 

@@ -58,8 +58,16 @@ Clique em uma imagem para abrir o vídeo. Nas imagens e nos vídeos, o jogo est�
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/GalacticBorderControl` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/GalacticBorderControl.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/GalacticBorderControl.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -72,18 +80,20 @@ O primeiro build restaura as ferramentas de conteúdo do MonoGame e compila as f
 
 ## Como jogar
 
-| | Teclado | Mouse | Gamepad |
-|---|---|---|---|
-| Botões 1, 2, 3 | 1, 2, 3 | Clique | A, X, B |
-| Escanear | Espaço ou 4 | Clique | Y |
-| Guardar uma notificação | Enter ou Espaço | Clique | A |
-| Menus | Setas, Enter, Esc | Passar, clicar, roda | Direcional, A, B |
-| Pausa | Esc | | Start |
-| Tela cheia | F11 ou Alt+Enter | | |
-| Captura de tela | F2 | | |
-| Gravar vídeo (precisa do ffmpeg) | F3 | | |
+| | Teclado | Mouse | Gamepad | Toque |
+|---|---|---|---|---|
+| Botões 1, 2, 3 | 1, 2, 3 | Clique | A, X, B | Toque |
+| Escanear | Espaço ou 4 | Clique | Y | Toque |
+| Guardar uma notificação | Enter ou Espaço | Clique | A | Toque em qualquer lugar |
+| Ampliar a caixa, o manifesto ou o protocolo | | | | Segure o dedo sobre ele |
+| Menus | Setas, Enter, Esc | Passar, clicar, roda | Direcional, A, B | Direcional, **OK** e **X** na tela |
+| Pausa | Esc | | Start | Botão no canto superior direito |
+| Tela cheia | F11 ou Alt+Enter | | | |
+| Captura de tela | F2 | | | |
+| Gravar vídeo (precisa do ffmpeg) | F3 | | | |
 
-Todos os dispositivos funcionam ao mesmo tempo.
+Todos os dispositivos funcionam ao mesmo tempo. O relógio não para enquanto um painel está ampliado;
+deslize o dedo para descobrir o texto e levante-o para fechar o painel.
 
 1. **Contrabando?** Confisque. Nada vence esta regra.
 2. **Qualquer outro problema?** Devolva a nave.

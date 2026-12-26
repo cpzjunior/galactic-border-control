@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using GalacticBorderControl.Core;
 using GalacticBorderControl.Rendering;
@@ -15,6 +16,7 @@ public sealed class FreeDutyScene : Scene
     private readonly MenuItem _levelItem;
     private readonly TextInputItem _seedItem;
     private float _time;
+    private Task<string?>? _seedQuestion;
 
     /// <summary>Builds the menu from the last choices.</summary>
     /// <param name="services">Shared game services.</param>
@@ -26,7 +28,7 @@ public sealed class FreeDutyScene : Scene
             () => Text.Get("free.level"), Enumerable.Range(1, Protocol.MaxLevel).ToArray(), () => duty.Level, value => duty.Level = value, value => $"{value}");
         _seedItem = new TextInputItem(() => Text.Get("free.seed"), duty.Seed, DutySettings.MaxSeedDigits, char.IsAsciiDigit);
 
-        _menu = new Menu { Top = 170f, Width = TextLayout.FreeDutyMenu.Width, RowHeight = 54f, OnBack = GoBack }
+        _menu = new Menu { Top = 170f, Width = TextLayout.FreeDutyMenu.Width, RowHeight = 54f, OnBack = GoBack, OnTextFieldTapped = AskSeed }
             .Add(new ButtonItem(() => Text.Get("free.start"), StartShift))
             .Add(_levelItem)
             .Add(new ChoiceItem<int>(() => Text.Get("free.ships"), DutySettings.ShipOptions, () => duty.Ships, value => duty.Ships = value, value => $"{value}"))
@@ -44,6 +46,13 @@ public sealed class FreeDutyScene : Scene
         _time += deltaSeconds;
         _seedItem.ShowCursor = _menu.Selected == _seedItem && _time % 1f < 0.5f;
         Services.Backdrop.Update(deltaSeconds);
+        if (_seedQuestion is not null)
+        {
+            // The on-screen keyboard covers the game: wait for its answer.
+            ReadSeedAnswer();
+            return;
+        }
+
         _menu.Update(Input, Services.Audio);
     }
 
@@ -62,7 +71,7 @@ public sealed class FreeDutyScene : Scene
             new Vector2(640f, 520f), renderer.Theme.Accent, 0.85f);
 
         ScreenDrawing.DrawHelp(renderer, Help(level), 576f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Explains the highlighted row; for the level, names the rule it adds.</summary>
@@ -74,6 +83,26 @@ public sealed class FreeDutyScene : Scene
         }
 
         return Text.Get(_menu.Selected == _seedItem ? "free.seed.help" : "free.help");
+    }
+
+    /// <summary>Opens the on-screen keyboard, on systems that have one.</summary>
+    private void AskSeed() => _seedQuestion = Services.Platform.AskTextAsync(Text.Get("free.seed"), _seedItem.Text);
+
+    /// <summary>Takes the answer of the on-screen keyboard once it arrives. The field drops what is not a digit.</summary>
+    private void ReadSeedAnswer()
+    {
+        if (_seedQuestion is not { IsCompleted: true } question)
+        {
+            return;
+        }
+
+        _seedQuestion = null;
+
+        // Null: cancelled. A failed question changes nothing either.
+        if (question.IsCompletedSuccessfully && question.Result is { } seed)
+        {
+            _seedItem.Replace(seed);
+        }
     }
 
     private void StartShift()

@@ -58,8 +58,16 @@ Click an image to open the video.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/GalacticBorderControl` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/GalacticBorderControl.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/GalacticBorderControl.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -72,18 +80,20 @@ The first build restores the MonoGame content tools and builds the fonts.
 
 ## How to play
 
-| | Keyboard | Mouse | Gamepad |
-|---|---|---|---|
-| Buttons 1, 2, 3 | 1, 2, 3 | Click | A, X, B |
-| Scan | Space or 4 | Click | Y |
-| Put away a citation | Enter or Space | Click | A |
-| Menus | Arrows, Enter, Esc | Hover, click, wheel | D-pad, A, B |
-| Pause | Esc | | Start |
-| Fullscreen | F11 or Alt+Enter | | |
-| Screenshot | F2 | | |
-| Record video (needs ffmpeg) | F3 | | |
+| | Keyboard | Mouse | Gamepad | Touch |
+|---|---|---|---|---|
+| Buttons 1, 2, 3 | 1, 2, 3 | Click | A, X, B | Tap |
+| Scan | Space or 4 | Click | Y | Tap |
+| Put away a citation | Enter or Space | Click | A | Tap anywhere |
+| Enlarge the crate, the manifest or the protocol | | | | Hold a finger on it |
+| Menus | Arrows, Enter, Esc | Hover, click, wheel | D-pad, A, B | Pad, **OK** and **X** on the screen |
+| Pause | Esc | | Start | Button in the top right corner |
+| Fullscreen | F11 or Alt+Enter | | | |
+| Screenshot | F2 | | | |
+| Record video (needs ffmpeg) | F3 | | | |
 
-All devices work at the same time.
+All devices work at the same time. The clock does not stop while a panel is enlarged; slide the finger away
+to uncover the text, and lift it to close the panel.
 
 1. **Contraband?** Confiscate it. Nothing beats this rule.
 2. **Any other problem?** Return the ship.

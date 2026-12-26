@@ -95,7 +95,7 @@ public sealed class Renderer : IDisposable
     {
         _device.SetRenderTarget(_target);
         _device.Clear(Theme.Background);
-        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
+        BeginBatch(null);
     }
 
     /// <summary>Finishes the frame and copies the virtual screen to the window.</summary>
@@ -186,6 +186,27 @@ public sealed class Renderer : IDisposable
         DrawText(UiFont, text, new Vector2(x + padding, y + padding), Theme.Text * opacity, TextAlign.Left, textScale);
         _batch.End();
     }
+
+    /// <summary>
+    /// Everything drawn until <see cref="PopTransform"/> goes through a matrix, so a whole panel
+    /// grows without its drawing code knowing.
+    /// </summary>
+    /// <param name="transform">The matrix.</param>
+    public void PushTransform(Matrix transform)
+    {
+        _batch.End();
+        BeginBatch(transform);
+    }
+
+    /// <summary>Returns to normal drawing.</summary>
+    public void PopTransform()
+    {
+        _batch.End();
+        BeginBatch(null);
+    }
+
+    private void BeginBatch(Matrix? transform) =>
+        _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, transformMatrix: transform);
 
     /// <summary>Converts a window position (e.g. the mouse) to virtual-screen coordinates.</summary>
     /// <param name="screen">Position in window pixels.</param>

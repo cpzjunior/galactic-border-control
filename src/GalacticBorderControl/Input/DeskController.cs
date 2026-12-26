@@ -6,7 +6,7 @@ using GalacticBorderControl.UI;
 namespace GalacticBorderControl.Input;
 
 /// <summary>
-/// The human officer. Mouse, keyboard and gamepad all work at the same time and end up as the
+/// The human officer. Mouse, keyboard, gamepad and fingers all work at the same time and end up as the
 /// same <see cref="OfficerCommand"/>, so the shift cannot tell them apart.
 /// </summary>
 public sealed class DeskController : IOfficerController
@@ -29,11 +29,17 @@ public sealed class DeskController : IOfficerController
     /// <summary>Button under the mouse, or -1. The HUD highlights it.</summary>
     public int HoveredButton { get; private set; } = -1;
 
+    /// <summary>Enlarges a panel while a finger holds it.</summary>
+    public PanelLens Lens { get; } = new();
+
     /// <inheritdoc />
     public OfficerCommand Decide(Shift shift, float deltaSeconds)
     {
         HoveredButton = FindHovered(shift);
-        if (shift.PhaseSeconds < SettleSeconds)
+        Lens.Update(_input.Touches, shift.Phase);
+
+        // An enlarged panel hides the buttons, and a stamp cannot be taken back.
+        if (Lens.Panel is not null || shift.PhaseSeconds < SettleSeconds)
         {
             return OfficerCommand.None;
         }
@@ -55,6 +61,12 @@ public sealed class DeskController : IOfficerController
     /// <summary>Index of the button under the mouse.</summary>
     private int FindHovered(Shift shift)
     {
+        // A finger that left the screen is not over anything.
+        if (_input.UsingTouch && _input.Touches.Count == 0)
+        {
+            return -1;
+        }
+
         var buttons = DeskLayout.Buttons(shift.Phase, shift.Rules.HasScanner);
         var mouse = new Point((int)_input.MousePosition.X, (int)_input.MousePosition.Y);
         for (var i = 0; i < buttons.Count; i++)

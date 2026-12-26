@@ -169,8 +169,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -253,7 +255,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Career_round_trip_keeps_everything()
     {
-        var store = new JsonFileStore<CareerProgress>(FilePath("career.json"), career => career.Sanitize());
+        var store = new JsonFileStore<CareerProgress>(Storage(), "career.json", career => career.Sanitize());
         var career = new CareerProgress();
         career.Start(42);
         career.NextShift = 6;
@@ -272,9 +274,41 @@ public class JsonFileStoreTests : IDisposable
     }
 
     [Fact]
+    public void Saves_of_version_1_1_still_load()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(FilePath("settings.json"), """
+            {
+              "Language": "it", "MasterVolume": 80, "MusicVolume": 60, "SfxVolume": 80, "CareerClock": false,
+              "Fullscreen": true, "Theme": "Phosphor", "VisualEffects": false,
+              "FreeDuty": { "Level": 8, "Ships": 16, "Clock": "Relaxed", "Seed": "77" }
+            }
+            """);
+        File.WriteAllText(FilePath("career.json"), """
+            {
+              "Seed": 42, "NextShift": 3, "Attempt": 1, "Credits": 90, "Trust": 61, "Contamination": 12,
+              "Upgrades": { "SealLamp": 1 }, "Grades": [ "Satisfactory", "Satisfactory" ]
+            }
+            """);
+        File.WriteAllText(FilePath("records.json"), """{ "Best": { "5": 1234 } }""");
+
+        var settings = SettingsStore().Load();
+        var career = new JsonFileStore<CareerProgress>(Storage(), "career.json", loaded => loaded.Sanitize()).Load();
+        var records = new JsonFileStore<DutyRecords>(Storage(), "records.json", loaded => loaded.Sanitize()).Load();
+
+        Assert.Equal(ThemeId.Phosphor, settings.Theme);
+        Assert.Equal(DutyClock.Relaxed, settings.FreeDuty.Clock);
+        Assert.Equal(77, settings.FreeDuty.FixedSeed());
+        Assert.Equal(3, career.NextShift);
+        Assert.Equal(1, career.LevelOf(UpgradeKind.SealLamp));
+        Assert.Equal(new[] { ShiftGrade.Satisfactory, ShiftGrade.Satisfactory }, career.Grades);
+        Assert.Equal(1234, records.BestOf(5));
+    }
+
+    [Fact]
     public void Records_round_trip()
     {
-        var store = new JsonFileStore<DutyRecords>(FilePath("records.json"), records => records.Sanitize());
+        var store = new JsonFileStore<DutyRecords>(Storage(), "records.json", records => records.Sanitize());
         var records = new DutyRecords();
         records.Submit(5, 1234);
         store.Save(records);
@@ -332,7 +366,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<DutyRecords>(folder.PathOf("records.json"));
+        var store = new JsonFileStore<DutyRecords>(new FileSaves(folder), "records.json");
         var records = new DutyRecords();
         records.Submit(1, 10);
 

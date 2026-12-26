@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GalacticBorderControl.Audio;
 using GalacticBorderControl.Core;
 using GalacticBorderControl.Core.Events;
@@ -85,11 +86,9 @@ public sealed class ShiftScene : Scene
             return;
         }
 
-        if (Input.Pause)
+        if (Input.Pause || Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position)))
         {
-            _paused = true;
-            _pauseMenu.Select(0);
-            Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
 
@@ -108,6 +107,20 @@ public sealed class ShiftScene : Scene
 
         _shift.Update(deltaSeconds, _controller.Decide(_shift, deltaSeconds));
         _hud.HoveredButton = _controller.HoveredButton;
+        _hud.EnlargedPanel = _controller.Lens.Panel;
+    }
+
+    /// <summary>Opens the pause menu, unless it is already open.</summary>
+    public void Pause()
+    {
+        if (_paused)
+        {
+            return;
+        }
+
+        _paused = true;
+        _pauseMenu.Select(0);
+        Play(SoundCue.MenuBack);
     }
 
     /// <inheritdoc />

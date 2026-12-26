@@ -5,6 +5,19 @@ using GalacticBorderControl.Core;
 
 namespace GalacticBorderControl.UI;
 
+/// <summary>The panels that a finger can enlarge.</summary>
+public enum DeskPanel
+{
+    /// <summary>The crate and its readouts.</summary>
+    Crate,
+
+    /// <summary>The captain's paperwork.</summary>
+    Manifest,
+
+    /// <summary>Rules of the day.</summary>
+    Protocol,
+}
+
 /// <summary>
 /// Where everything is on the desk. The HUD draws with these rectangles and the mouse clicks
 /// on them: one source, so a button can never be drawn in one place and pressed in another.
@@ -31,6 +44,17 @@ public static class DeskLayout
 
     /// <summary>Panel for messages, incidents and the report, above the buttons.</summary>
     public static Rectangle Modal { get; } = new(190, 130, 900, 400);
+
+    /// <summary>Room for an enlarged panel: all but the bar, because the clock keeps running.</summary>
+    public static Rectangle Lens { get; } = new(16, 60, 1248, 650);
+
+    /// <summary>The panel at a point, or null.</summary>
+    /// <param name="point">Position on the virtual screen.</param>
+    public static DeskPanel? PanelAt(Vector2 point) =>
+        Belt.Contains(point.ToPoint()) ? DeskPanel.Crate
+        : Manifest.Contains(point.ToPoint()) ? DeskPanel.Manifest
+        : Protocol.Contains(point.ToPoint()) ? DeskPanel.Protocol
+        : null;
 
     private const int ButtonTop = 606;
     private const int ButtonHeight = 102;

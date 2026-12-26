@@ -51,7 +51,9 @@ public sealed class BriefingScene : Scene
         renderer.DrawFitted(TextLayout.NewRuleTitle, Text.Get("briefing.newRule"), new Vector2(640f, box.Y + 26f), PaperColors.Confiscate);
 
         // The port and the item of the day stay a surprise until the desk opens.
-        renderer.DrawWrapped(TextLayout.NewRule, Text.Get($"briefing.{newest}"), 640f, box.Y + 56f, PaperColors.Ink);
+        var key = $"briefing.{newest}";
+        var rule = newest is ProtocolRule.AlienTech or ProtocolRule.HiddenContraband ? Services.Hint(key) : Text.Get(key);
+        renderer.DrawWrapped(TextLayout.NewRule, rule, 640f, box.Y + 56f, PaperColors.Ink);
         _menu.Draw(renderer);
     }
 

@@ -59,7 +59,7 @@ public sealed class CareerScene : Scene
         }
 
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>Ten boxes, one per shift, and the meters.</summary>

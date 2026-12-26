@@ -16,6 +16,21 @@ public sealed class ShiftHud
 {
     private const float Pad = 14f;
 
+    /// <summary>What the magnifying glass takes from the title of a panel.</summary>
+    private const float LoupeWidth = 30f;
+
+    /// <summary>What the board of the protocol has around the rules, side to side.</summary>
+    private static readonly float ProtocolSides = DeskLayout.Protocol.Width - TextLayout.ProtocolRules.Width;
+
+    /// <summary>What the board of the protocol has above and below the rules.</summary>
+    private static readonly float ProtocolFrame = DeskLayout.Protocol.Height - TextLayout.ProtocolRules.Height;
+
+    /// <summary>How much an enlarged panel grows.</summary>
+    private const float MaxZoom = 2f;
+
+    /// <summary>The least it grows, with the longest rulebook.</summary>
+    private const float MinZoom = 1.2f;
+
     private readonly Shift _shift;
     private readonly ShiftSetup _setup;
     private readonly GameServices _services;
@@ -40,7 +55,12 @@ public sealed class ShiftHud
     /// <summary>True if <see cref="Notice"/> is good news.</summary>
     public bool NoticeIsGood { get; set; }
 
+    /// <summary>Panel that a finger is holding, drawn large over the desk, or null.</summary>
+    public DeskPanel? EnlargedPanel { get; set; }
+
     private Localizer Text => _services.Localizer;
+
+    private bool UsingTouch => _services.Input.UsingTouch;
 
     private bool HasMotion => _services.Settings.VisualEffects;
 
@@ -53,8 +73,14 @@ public sealed class ShiftHud
         DrawTopBar(renderer, time);
         DrawWindow(renderer, time);
         DrawBelt(renderer, time);
-        DrawManifest(renderer);
-        DrawProtocol(renderer);
+        DrawManifest(renderer, DeskLayout.Manifest);
+        DrawProtocol(renderer, DeskLayout.Protocol);
+        if (UsingTouch)
+        {
+            DrawLoupe(renderer, DeskLayout.Belt, renderer.Theme.Accent);
+            DrawLoupe(renderer, DeskLayout.Manifest, PaperColors.Label);
+            DrawLoupe(renderer, DeskLayout.Protocol, renderer.Theme.Accent);
+        }
 
         if (_shift.Phase is ShiftPhase.Transmission or ShiftPhase.Incident or ShiftPhase.Report)
         {
@@ -68,6 +94,69 @@ public sealed class ShiftHud
 
         DrawButtons(renderer);
         DrawNotice(renderer);
+        if (EnlargedPanel is { } panel && _shift.Phase == ShiftPhase.Inspecting)
+        {
+            DrawEnlarged(renderer, panel, time);
+        }
+    }
+
+    /// <summary>Title of a sheet or board. With a finger, it leaves room for the magnifying glass.</summary>
+    private void DrawPanelTitle(Renderer renderer, Rectangle panel, string title, Color color)
+    {
+        var loupe = UsingTouch ? LoupeWidth : 0f;
+        var box = TextLayout.PanelTitle with { Width = TextLayout.PanelTitle.Width - loupe };
+        renderer.DrawFitted(box, title, new Vector2(panel.Center.X + loupe / 2f, panel.Y + 28f), color);
+    }
+
+    /// <summary>A magnifying glass: this panel grows under a finger.</summary>
+    private static void DrawLoupe(Renderer renderer, Rectangle panel, Color color)
+    {
+        var center = new Vector2(panel.X + 19f, panel.Y + 19f);
+        renderer.DrawLine(center + new Vector2(5f, 5f), center + new Vector2(12f, 12f), color, 4f);
+        renderer.FillCircle(center, 9f, color);
+        renderer.FillRect(center.X - 5f, center.Y - 1f, 10f, 2f, renderer.Theme.Panel);
+        renderer.FillRect(center.X - 1f, center.Y - 5f, 2f, 10f, renderer.Theme.Panel);
+    }
+
+    /// <summary>
+    /// The held panel over the whole desk. The papers are laid out again, wider, because just
+    /// stretching a tall sheet would not make its letters much larger.
+    /// </summary>
+    private void DrawEnlarged(Renderer renderer, DeskPanel panel, float time)
+    {
+        var room = DeskLayout.Lens;
+        renderer.FillRect(0f, DeskLayout.TopBar.Bottom, renderer.Width, renderer.Height, Color.Black * 0.8f);
+        var source = panel == DeskPanel.Crate ? DeskLayout.Belt : new Rectangle(0, 0, 0, 0);
+        var scale = MaxZoom;
+        if (panel != DeskPanel.Crate)
+        {
+            // The largest letters with which the rules of the day still fit.
+            while (panel == DeskPanel.Protocol && scale > MinZoom && ProtocolHeight(renderer, room.Width / scale) > room.Height / scale)
+            {
+                scale -= 0.05f;
+            }
+
+            source = new Rectangle(0, 0, (int)(room.Width / scale), (int)(room.Height / scale));
+        }
+
+        renderer.PushTransform(
+            Matrix.CreateTranslation(-source.Center.X, -source.Center.Y, 0f)
+            * Matrix.CreateScale(scale, scale, 1f)
+            * Matrix.CreateTranslation(room.Center.X, room.Center.Y, 0f));
+        switch (panel)
+        {
+            case DeskPanel.Crate:
+                DrawBelt(renderer, time);
+                break;
+            case DeskPanel.Manifest:
+                DrawManifest(renderer, source);
+                break;
+            default:
+                DrawProtocol(renderer, source);
+                break;
+        }
+
+        renderer.PopTransform();
     }
 
     /// <summary>Progress, clock and meters.</summary>
@@ -91,14 +180,24 @@ public sealed class ShiftHud
         }
 
         renderer.DrawText(font, Text.Format("meter.credits", _shift.State.Credits), new Vector2(490f, 16f), theme.Text, TextAlign.Center);
+        if (UsingTouch)
+        {
+            // Shorter bars leave the corner to the pause button.
+            DrawMeter(renderer, 570f, Text.Get("meter.trust"), _shift.State.Trust, _shift.State.Trust < 30 ? theme.Bad : theme.Good, 80f);
+            DrawMeter(renderer, 850f, Text.Get("meter.contamination"), _shift.State.Contamination, _shift.State.Contamination > 60 ? theme.Bad : new Color(224, 190, 80), 80f);
+            renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Text * 0.25f);
+            renderer.FillRect(TouchLayout.Pause.X - 9f, TouchLayout.Pause.Y - 9f, 6f, 18f, theme.Text);
+            renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 9f, 6f, 18f, theme.Text);
+            return;
+        }
+
         DrawMeter(renderer, 580f, Text.Get("meter.trust"), _shift.State.Trust, _shift.State.Trust < 30 ? theme.Bad : theme.Good);
         DrawMeter(renderer, 906f, Text.Get("meter.contamination"), _shift.State.Contamination, _shift.State.Contamination > 60 ? theme.Bad : new Color(224, 190, 80));
     }
 
     /// <summary>A label, a bar and a number.</summary>
-    private static void DrawMeter(Renderer renderer, float x, string label, int value, Color color)
+    private static void DrawMeter(Renderer renderer, float x, string label, int value, Color color, float barWidth = 130f)
     {
-        const float barWidth = 130f;
         var font = renderer.SmallFont;
         var labelWidth = renderer.MeasureWidth(font, label);
         renderer.DrawText(font, label, new Vector2(x, 16f), renderer.Theme.TextDim);
@@ -227,12 +326,13 @@ public sealed class ShiftHud
     }
 
     /// <summary>The captain's paperwork, with the stamp on top once it is decided.</summary>
-    private void DrawManifest(Renderer renderer)
+    /// <param name="renderer">Where to draw.</param>
+    /// <param name="paper">The sheet; a wide one gets two columns.</param>
+    private void DrawManifest(Renderer renderer, Rectangle paper)
     {
-        var paper = DeskLayout.Manifest;
         renderer.FillRect(paper.X + 5f, paper.Y + 6f, paper.Width, paper.Height, Color.Black * 0.4f);
         renderer.FillRect(paper, PaperColors.Paper);
-        renderer.DrawFitted(TextLayout.PanelTitle, Text.Get("manifest.title"), new Vector2(paper.Center.X, paper.Y + 28f), PaperColors.Ink);
+        DrawPanelTitle(renderer, paper, Text.Get("manifest.title"), PaperColors.Ink);
         renderer.FillRect(paper.X + Pad, paper.Y + 52f, paper.Width - Pad * 2f, 2f, PaperColors.Ink);
 
         if (_shift.CurrentCargo is not { } cargo || _shift.Phase is ShiftPhase.Arriving or ShiftPhase.Finished)
@@ -241,27 +341,37 @@ public sealed class ShiftHud
         }
 
         var protocol = _shift.Protocol;
-        var y = paper.Y + 62f;
-        y = DrawField(renderer, y, "manifest.ship", cargo.Ship);
-        y = DrawField(renderer, y, "manifest.route", Text.Get($"direction.{cargo.Direction}"));
-        y = DrawField(renderer, y, "manifest.item", ShiftText.Item(Text, cargo.Declared.Item));
+        const float fieldHeight = 60f;
+        var columns = paper.Width > paper.Height ? 2 : 1;
+        var column = new Rectangle(paper.X, paper.Y, paper.Width / columns, paper.Height);
+        var fields = 0;
+        void Field(string labelKey, string value)
+        {
+            DrawField(renderer, column with { X = paper.X + fields % columns * column.Width }, paper.Y + 62f + fields / columns * fieldHeight, labelKey, value);
+            fields++;
+        }
+
+        Field("manifest.ship", cargo.Ship);
+        Field("manifest.route", Text.Get($"direction.{cargo.Direction}"));
+        Field("manifest.item", ShiftText.Item(Text, cargo.Declared.Item));
         if (protocol.Has(ProtocolRule.Embargo))
         {
-            y = DrawField(renderer, y, "manifest.port", cargo.Declared.Port);
+            Field("manifest.port", cargo.Declared.Port);
         }
 
         if (protocol.Has(ProtocolRule.WeightMatches))
         {
-            y = DrawField(renderer, y, "manifest.weight", $"{cargo.Declared.WeightKg} kg");
+            Field("manifest.weight", $"{cargo.Declared.WeightKg} kg");
         }
 
         if (protocol.Has(ProtocolRule.SealMatches))
         {
-            y = DrawField(renderer, y, "manifest.seal", cargo.Declared.Seal);
+            Field("manifest.seal", cargo.Declared.Seal);
         }
 
         if (cargo.Declared.Diplomatic)
         {
+            var y = paper.Y + 62f + (fields + columns - 1) / columns * fieldHeight;
             var badge = new Rectangle(paper.X + (int)Pad, (int)y + 4, paper.Width - (int)Pad * 2, 34);
             renderer.FillRect(badge, new Color(98, 62, 140));
             renderer.DrawFitted(TextLayout.DiplomaticMark, Text.Get("manifest.diplomatic"), badge.Center.ToVector2(), Color.White);
@@ -273,20 +383,17 @@ public sealed class ShiftHud
         }
     }
 
-    /// <summary>A line of the form. Returns the Y of the next one.</summary>
-    private float DrawField(Renderer renderer, float y, string labelKey, string value)
+    /// <summary>A field of the form.</summary>
+    private void DrawField(Renderer renderer, Rectangle paper, float y, string labelKey, string value)
     {
-        const float height = 60f;
-        var paper = DeskLayout.Manifest;
         renderer.DrawText(renderer.SmallFont, Text.Get(labelKey), new Vector2(paper.X + Pad, y), PaperColors.Label, TextAlign.Left, TextLayout.ManifestLabel.Scale);
 
         // Values are bigger than labels, but long item names must still fit on one line.
         var preferred = TextLayout.ManifestValue.Scale;
         var width = renderer.MeasureWidth(renderer.SmallFont, value, preferred);
-        var scale = MathF.Min(preferred, preferred * TextLayout.ManifestValue.Width / width);
+        var scale = MathF.Min(preferred, preferred * (paper.Width - Pad * 2f) / width);
         renderer.DrawText(renderer.SmallFont, value, new Vector2(paper.X + Pad, y + 18f), PaperColors.Ink, TextAlign.Left, scale);
         renderer.FillRect(paper.X + Pad, y + 48f, paper.Width - Pad * 2f, 1f, PaperColors.Line);
-        return y + height;
     }
 
     /// <summary>The stamp lands big and settles, slightly crooked.</summary>
@@ -319,21 +426,21 @@ public sealed class ShiftHud
     };
 
     /// <summary>The rules on the wall. The newest one is highlighted.</summary>
-    private void DrawProtocol(Renderer renderer)
+    /// <param name="renderer">Where to draw.</param>
+    /// <param name="area">The board.</param>
+    private void DrawProtocol(Renderer renderer, Rectangle area)
     {
         var theme = renderer.Theme;
         var font = renderer.SmallFont;
-        var area = DeskLayout.Protocol;
         renderer.FillRect(area, theme.Panel);
-        renderer.DrawFitted(TextLayout.PanelTitle, Text.Get("protocol.title"), new Vector2(area.Center.X, area.Y + 28f), theme.Accent);
+        DrawPanelTitle(renderer, area, Text.Get("protocol.title"), theme.Accent);
         renderer.FillRect(area.X + Pad, area.Y + 52f, area.Width - Pad * 2f, 2f, theme.Accent * 0.5f);
 
         var rules = _shift.Protocol.Rules;
 
         // A long rulebook in a wordy language gets smaller print; bureaucracy has always worked this way.
-        var textWidth = TextLayout.ProtocolRules.Width;
-        var lines = rules.Sum(rule => Renderer.WrapLines(font, ShiftText.Rule(Text, rule, _shift.Protocol), textWidth).Count);
-        var scale = lines * font.LineSpacing + rules.Count * TextLayout.ProtocolRuleGap > TextLayout.ProtocolRules.Height ? TextLayout.ProtocolSmallScale : 1f;
+        var textWidth = RuleWidth(area.Width);
+        var scale = ProtocolHeight(renderer, area.Width) > area.Height ? TextLayout.ProtocolSmallScale : 1f;
         var y = area.Y + 62f;
         for (var i = 0; i < rules.Count; i++)
         {
@@ -355,6 +462,18 @@ public sealed class ShiftHud
         }
     }
 
+    /// <summary>Room for the text of a rule: all but the margins and the bullet.</summary>
+    private static float RuleWidth(float boardWidth) => boardWidth - ProtocolSides;
+
+    /// <summary>Height that a board needs for its title, the rules in normal print and the guide.</summary>
+    private float ProtocolHeight(Renderer renderer, float boardWidth)
+    {
+        var font = renderer.SmallFont;
+        var rules = _shift.Protocol.Rules;
+        var lines = rules.Sum(rule => Renderer.WrapLines(font, ShiftText.Rule(Text, rule, _shift.Protocol), RuleWidth(boardWidth)).Count);
+        return lines * font.LineSpacing + rules.Count * TextLayout.ProtocolRuleGap + ProtocolFrame;
+    }
+
     /// <summary>A pink slip explaining the mistake.</summary>
     private void DrawCitation(Renderer renderer)
     {
@@ -370,7 +489,7 @@ public sealed class ShiftHud
         renderer.DrawWrapped(TextLayout.Citation, ShiftText.Citation(Text, entry), slip.Center.X, slip.Y + 72f, PaperColors.Ink);
         var expected = Text.Format("citation.expected", Text.Get($"stamp.{entry.Verdict.Decision}"));
         renderer.DrawFitted(TextLayout.CitationExpected, expected, new Vector2(slip.Center.X, slip.Y + 182f), StampColor(entry.Verdict.Decision));
-        renderer.DrawFitted(TextLayout.CitationFooter, Text.Get("citation.continue"), new Vector2(slip.Center.X, slip.Bottom - 28f), PaperColors.Label);
+        renderer.DrawFitted(TextLayout.CitationFooter, _services.Hint("citation.continue"), new Vector2(slip.Center.X, slip.Bottom - 28f), PaperColors.Label);
     }
 
     /// <summary>Messages, incidents and report questions share one big panel with different paint.</summary>
@@ -478,7 +597,10 @@ public sealed class ShiftHud
 
         // Shows the gamepad letter only while a gamepad is there to press it.
         var key = _services.Input.IsGamePadConnected ? $"{index + 1} / {"AXBY"[index]}" : $"{index + 1}";
-        renderer.DrawText(renderer.SmallFont, key, new Vector2(area.X + 10f, area.Y + 6f), text * 0.8f);
+        if (!UsingTouch)
+        {
+            renderer.DrawText(renderer.SmallFont, key, new Vector2(area.X + 10f, area.Y + 6f), text * 0.8f);
+        }
 
         var middle = detail.Length == 0 ? area.Center.Y + 4f : area.Y + 48f;
         renderer.DrawFitted(TextLayout.ButtonLabel(area.Width), label, new Vector2(area.Center.X, middle), text);

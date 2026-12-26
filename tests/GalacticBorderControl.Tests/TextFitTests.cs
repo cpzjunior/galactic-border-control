@@ -172,7 +172,8 @@ public class TextFitTests
             case "language.choose": In(TextLayout.Headline); break;
             case "menu.subtitle": In(TextLayout.Headline); break;
             case "menu.motto": In(TextLayout.Motto); break;
-            case "menu.hint": In(TextLayout.Footer); break;
+            case "menu.hint" or "menu.hint.touch": In(TextLayout.Footer); break;
+            case "quit.confirm" or "quit.yes" or "quit.no": Row(TextLayout.Menu); break;
             case "menu.career" or "menu.quit": Row(TextLayout.Menu); break;
             case "menu.options": Row(TextLayout.Menu); break;
             case "menu.freeDuty": Row(TextLayout.Menu); In(TextLayout.ScreenTitle); In(TextLayout.TopBarTitle); break;
@@ -202,7 +203,7 @@ public class TextFitTests
                 break;
             case "citation.title": In(TextLayout.CitationTitle); break;
             case "citation.expected": In(TextLayout.CitationExpected, Fill(text, Longest(Enum.GetValues<Decision>().Select(decision => texts[$"stamp.{decision}"])))); break;
-            case "citation.continue": In(TextLayout.CitationFooter); break;
+            case "citation.continue" or "citation.continue.touch": In(TextLayout.CitationFooter); break;
             case "transmission.title" or "incident.title" or "report.title": In(TextLayout.ModalTitle); break;
             case "report.progress": In(TextLayout.ReportProgress, Fill(text, "3", "3")); break;
             case "result.continue" or "result.again" or "result.menu": Row(TextLayout.ResultMenu); break;
